@@ -1,0 +1,142 @@
+/**
+ * Hobbywerkstatt am Rhein – Online-Buchung → Google Kalender
+ * Web-App: doGet (Verfügbarkeit, Storno) und doPost (Buchung).
+ * Einmalig: setup() ausführen (erzeugt den geheimen Schlüssel), danach als Web-App bereitstellen:
+ *   Ausführen als: Ich · Zugriff: Jeder
+ */
+var CFG = {
+  CAL_ID: 'primary',            // Kalender, in den gebucht wird (und aus dem belegte Zeiten gelesen werden)
+  OPEN: 9, CLOSE: 19,           // Mo–Sa 9–19 Uhr
+  LIFTS_WEEK: [1, 2, 3],        // Mo–Fr vermietbar (+ Bühne 7 separat)
+  LIFTS_SAT: [1, 2, 3, 5],      // Samstag
+  BIG: [7],                     // Bühne 7 bis 6 t
+  FLOOR_CAP: 7,                 // Plätze ohne Bühne
+  MAX_DAYS: 60,
+  HOLIDAYS: ['2026-12-25', '2026-12-26', '2027-01-01', '2027-03-26', '2027-03-29', '2027-05-01', '2027-05-06', '2027-05-17', '2027-05-27', '2027-10-03', '2027-12-25', '2027-12-26'],
+  CLOSED: [['2026-12-23', '2027-01-10']],
+  NOTIFY: ''                    // leer = E-Mail an das Konto, unter dem das Skript läuft
+};
+var TZ = 'Europe/Berlin';
+var RELEVANT = /hebeb|b[üu]hne|buehne|platz ohne|\[HW\]/i;
+
+function setup() {
+  var p = PropertiesService.getScriptProperties();
+  if (!p.getProperty('SECRET')) p.setProperty('SECRET', Utilities.getUuid() + Utilities.getUuid());
+  var c = CalendarApp.getDefaultCalendar();
+  MailApp.getRemainingDailyQuota();
+  return 'ok ' + c.getName();
+}
+
+function cal_() { return CFG.CAL_ID === 'primary' ? CalendarApp.getDefaultCalendar() : CalendarApp.getCalendarById(CFG.CAL_ID); }
+function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function pad_(n) { return (n < 10 ? '0' : '') + n; }
+function parseDay_(s) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || ''); if (!m) return null; return new Date(+m[1], +m[2] - 1, +m[3]); }
+function isoDay_(d) { return Utilities.formatDate(d, TZ, 'yyyy-MM-dd'); }
+function closed_(d) {
+  var s = isoDay_(d); if (d.getDay() === 0) return true;
+  if (CFG.HOLIDAYS.indexOf(s) >= 0) return true;
+  for (var i = 0; i < CFG.CLOSED.length; i++) if (s >= CFG.CLOSED[i][0] && s <= CFG.CLOSED[i][1]) return true;
+  return false;
+}
+function at_(d, h) { return new Date(d.getFullYear(), d.getMonth(), d.getDate(), h, 0, 0); }
+
+/** Belegung eines Tages: {lifts:{n:[hours]}, any:{h:n}, floor:{h:n}} */
+function occupancy_(d) {
+  var evs = cal_().getEvents(at_(d, 0), at_(d, 24));
+  var o = { lifts: {}, any: {}, floor: {} };
+  evs.forEach(function (ev) {
+    var t = ev.getTitle() || '', desc = ev.getDescription() || '';
+    if (!RELEVANT.test(t + ' ' + desc)) return;
+    if (ev.isAllDayEvent()) return;
+    var s = ev.getStartTime(), e = ev.getEndTime();
+    var h0 = Math.max(CFG.OPEN, s.getHours()), h1 = Math.min(CFG.CLOSE, e.getHours() + (e.getMinutes() > 0 ? 1 : 0));
+    var tag = /\[HW\]\s*lift=(\d)/.exec(desc), isFloor = /\[HW\]\s*floor|platz ohne/i.test(t + ' ' + desc);
+    var lift = tag ? +tag[1] : null;
+    if (!lift) { var m = /(?:hebeb[üu]hne|b[üu]hne|buehne|lift)\s*(?:nr\.?\s*)?([1-7])\b/i.exec(t + ' ' + desc) || /\bnr\.?\s*([1-7])\b/i.exec(t + ' ' + desc); if (m) lift = +m[1]; }
+    for (var h = h0; h < h1; h++) {
+      if (isFloor) o.floor[h] = (o.floor[h] || 0) + 1;
+      else if (lift) { (o.lifts[lift] = o.lifts[lift] || []).push(h); }
+      else o.any[h] = (o.any[h] || 0) + 1;
+    }
+  });
+  return o;
+}
+
+function doGet(e) {
+  var p = (e && e.parameter) || {};
+  if (p.a === 'avail') {
+    var d = parseDay_(p.d); if (!d) return json_({ ok: false, err: 'date' });
+    if (closed_(d)) return json_({ ok: true, closed: true, lifts: {}, any: {}, floor: {} });
+    var o = occupancy_(d); o.ok = true; return json_(o);
+  }
+  if (p.a === 'cancel') return cancel_(p.id, p.k);
+  return json_({ ok: true, service: 'Hobbywerkstatt Buchung' });
+}
+
+function token_(id) {
+  var secret = PropertiesService.getScriptProperties().getProperty('SECRET') || 'x';
+  return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(id, secret)).slice(0, 22);
+}
+
+function cancel_(id, k) {
+  var out = function (msg) { return HtmlService.createHtmlOutput('<meta name="viewport" content="width=device-width,initial-scale=1"><div style="font:18px system-ui;max-width:520px;margin:60px auto;padding:20px;text-align:center"><h2>Hobbywerkstatt am Rhein</h2><p>' + msg + '</p><p><a href="https://hobbywerkstatt-oestrich-winkel.de/">hobbywerkstatt-oestrich-winkel.de</a></p></div>').setTitle('Hobbywerkstatt am Rhein'); };
+  if (!id || !k || k !== token_(id)) return out('Link ungültig. Bitte per WhatsApp absagen: +49 1575 078 2128');
+  try {
+    var ev = cal_().getEventById(id);
+    if (!ev) return out('Diese Buchung ist bereits storniert. ✔');
+    var title = ev.getTitle(), when = Utilities.formatDate(ev.getStartTime(), TZ, 'dd.MM.yyyy HH:mm');
+    ev.deleteEvent();
+    notify_('Storniert: ' + title + ' – ' + when, 'Die Buchung wurde vom Kunden über den Storno-Link storniert.\n\n' + title + '\n' + when);
+    return out('Ihre Buchung am ' + when + ' wurde storniert. ✔<br>Booking cancelled · Бронь скасовано · Бронь отменена · Rezerwacja anulowana');
+  } catch (err) { return out('Fehler. Bitte per WhatsApp absagen: +49 1575 078 2128'); }
+}
+
+function notify_(subject, body) {
+  try { MailApp.sendEmail(CFG.NOTIFY || Session.getEffectiveUser().getEmail(), subject, body); } catch (e) {}
+}
+
+function doPost(e) {
+  var b; try { b = JSON.parse(e.postData.contents); } catch (x) { return json_({ ok: false, err: 'json' }); }
+  if (b.website) return json_({ ok: false, err: 'spam' });
+  var name = String(b.name || '').slice(0, 80).trim(), phone = String(b.phone || '').slice(0, 40).trim(), car = String(b.car || '').slice(0, 80).trim(), job = String(b.job || '').slice(0, 200).trim();
+  var t = ['lift', 'big', 'floor'].indexOf(b.t) >= 0 ? b.t : null, s = parseInt(b.s, 10), h = parseInt(b.h, 10), d = parseDay_(b.d), cart = !!b.cart, lang = String(b.lang || 'de').slice(0, 2);
+  if (!name || !phone || !car || !t || !d || isNaN(s) || isNaN(h) || h < 1 || h > 10) return json_({ ok: false, err: 'invalid' });
+  if (closed_(d) || s < CFG.OPEN || s + h > CFG.CLOSE) return json_({ ok: false, err: 'closed' });
+  var now = new Date(); if (at_(d, s) < now) return json_({ ok: false, err: 'past' });
+  if ((at_(d, 0) - now) / 864e5 > CFG.MAX_DAYS) return json_({ ok: false, err: 'far' });
+  var cache = CacheService.getScriptCache(), rk = 'r:' + phone.replace(/\D/g, ''), cnt = +(cache.get(rk) || 0);
+  if (cnt >= 4) return json_({ ok: false, err: 'rate' });
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var o = occupancy_(d), lift = null, hr;
+    if (t === 'floor') {
+      for (hr = s; hr < s + h; hr++) if ((o.floor[hr] || 0) >= CFG.FLOOR_CAP) return json_({ ok: false, err: 'taken' });
+    } else {
+      var cand = t === 'big' ? CFG.BIG : (d.getDay() === 6 ? CFG.LIFTS_SAT : CFG.LIFTS_WEEK);
+      for (hr = s; hr < s + h; hr++) {
+        var freeCount = cand.filter(function (n) { return (o.lifts[n] || []).indexOf(hr) < 0; }).length - (t === 'big' ? 0 : (o.any[hr] || 0));
+        if (freeCount <= 0) return json_({ ok: false, err: 'taken' });
+      }
+      for (var i = 0; i < cand.length && !lift; i++) {
+        var busy = o.lifts[cand[i]] || [], okk = true;
+        for (hr = s; hr < s + h; hr++) if (busy.indexOf(hr) >= 0) { okk = false; break; }
+        if (okk) lift = cand[i];
+      }
+      if (!lift) return json_({ ok: false, err: 'taken' });
+    }
+    var code = Utilities.formatDate(now, TZ, 'ddHHmm') + Math.floor(Math.random() * 90 + 10);
+    var title = (t === 'floor' ? '🔧 Platz ohne Bühne' : '🔧 Bühne ' + lift) + (cart ? ' + Werkzeugwagen' : '') + ' · ' + name;
+    var price = Number(b.price) || 0;
+    var desc = '[HW] ' + (t === 'floor' ? 'floor' : 'lift=' + lift) + '\n' +
+      'Name: ' + name + '\nTelefon/WhatsApp: ' + phone + '\nAuto: ' + car + (job ? '\nArbeit: ' + job : '') +
+      '\nWerkzeugwagen: ' + (cart ? 'ja' : 'nein') + '\nVoraussichtlich: ' + price.toFixed(2).replace('.', ',') + ' €' +
+      '\nSprache: ' + lang + '\nBuchungsnr.: ' + code + '\nOnline gebucht über hobbywerkstatt-oestrich-winkel.de' +
+      '\nWhatsApp: https://wa.me/' + phone.replace(/\D/g, '').replace(/^0/, '49');
+    var ev = cal_().createEvent(title, at_(d, s), at_(d, s + h), { description: desc, location: 'Rheingaustraße 19, 65375 Oestrich-Winkel' });
+    try { ev.setColor(t === 'big' ? CalendarApp.EventColor.ORANGE : (t === 'floor' ? CalendarApp.EventColor.GRAY : CalendarApp.EventColor.CYAN)); } catch (x) {}
+    cache.put(rk, String(cnt + 1), 600);
+    var id = ev.getId(), cancelUrl = ScriptApp.getService().getUrl() + '?a=cancel&id=' + encodeURIComponent(id) + '&k=' + token_(id);
+    notify_('Neue Buchung: ' + title + ' – ' + Utilities.formatDate(at_(d, s), TZ, 'EEE dd.MM. HH:mm') + '–' + pad_(s + h) + ':00', desc + '\n\nStorno-Link: ' + cancelUrl);
+    return json_({ ok: true, lift: lift, code: code, cancel: cancelUrl });
+  } finally { lock.releaseLock(); }
+}
