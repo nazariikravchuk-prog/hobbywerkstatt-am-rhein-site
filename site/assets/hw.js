@@ -54,3 +54,4 @@ if(lv&&C.ep){var now=new Date(),CLS=now.getDay()===6?(C.closeSat||C.close):C.clo
   fetch(C.ep+'?a=avail&d='+dd).then(function(r){return r.json()}).then(function(j){var L=(dw2===6?C.lifts.sat:C.lifts.wk).concat(C.lifts.big);for(var h=C.open;h<CL2;h++){var n=0;L.forEach(function(x){if(((j.lifts||{})[x]||[]).indexOf(h)<0)n++});n-=((j.any||{})[h]||0);if(n>0){put('on',X.next_free+': '+lab+' '+String(h).padStart(2,'0')+':00');return}}}).catch(function(){})}
  if(closed)nextDay()}
 })();
+(function(){var t=new Date().toISOString().slice(0,10);[].forEach.call(document.querySelectorAll(".xmas[data-until]"),function(x){if(t>=x.dataset.until)x.hidden=true})})();

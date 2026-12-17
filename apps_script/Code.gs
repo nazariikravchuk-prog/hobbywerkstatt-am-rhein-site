@@ -86,6 +86,7 @@ function cancel_(id, k) {
     if (!ev) return out('Diese Buchung ist bereits storniert. ✔');
     var title = ev.getTitle(), when = Utilities.formatDate(ev.getStartTime(), TZ, 'dd.MM.yyyy HH:mm');
     ev.deleteEvent();
+    try { waitCheck_(); } catch (x) {}
     notify_('Storniert: ' + title + ' – ' + when, 'Die Buchung wurde vom Kunden über den Storno-Link storniert.\n\n' + title + '\n' + when);
     return out('Ihre Buchung am ' + when + ' wurde storniert. ✔<br>Booking cancelled · Бронь скасовано · Бронь отменена · Rezerwacja anulowana');
   } catch (err) { return out('Fehler. Bitte per WhatsApp absagen: +49 1575 078 2128'); }
@@ -100,6 +101,8 @@ var TOOLS = {"p_brems": ["Paket Bremsen", 20, "use"], "p_fahrw": ["Paket Fahrwer
 function doPost(e) {
   var b; try { b = JSON.parse(e.postData.contents); } catch (x) { return json_({ ok: false, err: 'json' }); }
   if (b.website) return json_({ ok: false, err: 'spam' });
+  if (b.a === 'wait') return wait_(b);
+  if (b.a === 'voucher') return voucher_(b);
   var name = String(b.name || '').slice(0, 80).trim(), phone = String(b.phone || '').slice(0, 40).trim(), car = String(b.car || '').slice(0, 80).trim(), job = String(b.job || '').slice(0, 200).trim();
   var email = String(b.email || '').trim().slice(0, 120); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) email = ''; var rv = !!b.rv && !!email;
   var t = ['lift', 'big', 'floor'].indexOf(b.t) >= 0 ? b.t : null, s = parseInt(b.s, 10), h = parseInt(b.h, 10), d = parseDay_(b.d), cart = !!b.cart, lang = String(b.lang || 'de').slice(0, 2);
@@ -193,6 +196,7 @@ function evInfo_(ev) {
 }
 /** stündlich: Erinnerung ~24 h vorher, Bewertungsanfrage ~2–5 h nach Ende (nur mit Einwilligung) */
 function autoHourly() {
+  try { waitCheck_(); } catch (x) {}
   var now = new Date(), c = cal_();
   c.getEvents(new Date(now.getTime() + 18 * 36e5), new Date(now.getTime() + 27 * 36e5)).forEach(function (ev) {
     var to = ev.getTag('mail'); if (!to || ev.getTag('rem')) return;
@@ -223,4 +227,84 @@ function setupTriggers() {
   ScriptApp.newTrigger('autoHourly').timeBased().everyHours(1).create();
   ScriptApp.newTrigger('autoMorning').timeBased().atHour(7).nearMinute(15).everyDays(1).inTimezone(TZ).create();
   return 'ok ' + ScriptApp.getProjectTriggers().length + ' Auslöser';
+}
+
+
+/* ===================== Warteliste ===================== */
+var WLT = {
+  de: { s: 'Hobbywerkstatt am Rhein – Warteliste', p: 'Sie stehen auf unserer Warteliste für', p2: 'Sobald dort etwas frei wird, melden wir uns per E-Mail. Wer zuerst bucht, bekommt den Platz.', fs: 'Es ist etwas frei geworden!', fp: 'Gute Nachricht: Am gewünschten Tag ist wieder eine Hebebühne frei:', fb: 'Jetzt buchen', fn: 'Wer zuerst bucht, bekommt den Platz.' },
+  en: { s: 'Hobbywerkstatt am Rhein – waiting list', p: 'You are on our waiting list for', p2: 'As soon as something becomes free, we will email you. First to book gets the slot.', fs: 'A slot has become free!', fp: 'Good news: a lift is free again on your requested day:', fb: 'Book now', fn: 'First to book gets the slot.' },
+  uk: { s: 'Hobbywerkstatt am Rhein – список очікування', p: 'Ви в нашому списку очікування на', p2: 'Щойно щось звільниться, ми напишемо вам на e-mail. Місце отримає той, хто першим забронює.', fs: 'Звільнилося місце!', fp: 'Гарна новина: у бажаний день знову є вільний підйомник:', fb: 'Забронювати', fn: 'Місце отримає той, хто першим забронює.' },
+  ru: { s: 'Hobbywerkstatt am Rhein – лист ожидания', p: 'Вы в нашем листе ожидания на', p2: 'Как только что-то освободится, мы напишем вам на e-mail. Место получит тот, кто первым забронирует.', fs: 'Освободилось место!', fp: 'Хорошая новость: в нужный день снова есть свободный подъёмник:', fb: 'Забронировать', fn: 'Место получит тот, кто первым забронирует.' },
+  pl: { s: 'Hobbywerkstatt am Rhein – lista oczekujących', p: 'Jesteś na naszej liście oczekujących na', p2: 'Gdy tylko coś się zwolni, napiszemy e-mailem. Miejsce dostaje ten, kto pierwszy zarezerwuje.', fs: 'Zwolniło się miejsce!', fp: 'Dobra wiadomość: w wybranym dniu znów jest wolny podnośnik:', fb: 'Zarezerwuj teraz', fn: 'Miejsce dostaje ten, kto pierwszy zarezerwuje.' }
+};
+function wlGet_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('WL') || '[]'); } catch (x) { return []; } }
+function wlSet_(a) { PropertiesService.getScriptProperties().setProperty('WL', JSON.stringify(a.slice(-150))); }
+function langPath_(lang) { return lang && lang !== 'de' ? lang + '/' : ''; }
+function wait_(b) {
+  var name = String(b.name || '').slice(0, 80).trim(), phone = String(b.phone || '').slice(0, 40).trim(), d = parseDay_(b.d), lang = String(b.lang || 'de').slice(0, 2);
+  var t = ['lift', 'big', 'floor'].indexOf(b.t) >= 0 ? b.t : 'lift', h = Math.max(1, Math.min(8, parseInt(b.h, 10) || 2));
+  var email = String(b.email || '').trim().slice(0, 120); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) email = '';
+  if (!name || !phone || !d || closed_(d)) return json_({ ok: false, err: 'invalid' });
+  var cache = CacheService.getScriptCache(), rk = 'w:' + phone.replace(/\D/g, ''), cnt = +(cache.get(rk) || 0); if (cnt >= 5) return json_({ ok: false, err: 'rate' });
+  var lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    var a = wlGet_(), ds = isoDay_(d);
+    a.push({ d: ds, t: t, h: h, name: name, phone: phone, email: email, lang: lang, ts: Date.now(), sent: 0 }); wlSet_(a);
+  } finally { lock.releaseLock(); }
+  cache.put(rk, String(cnt + 1), 3600);
+  var what = (t === 'big' ? 'Bühne 7 bis 6 t' : (t === 'floor' ? 'Platz ohne Bühne' : 'Hebebühne')) + ', ' + h + ' Std.';
+  notify_('Warteliste: ' + Utilities.formatDate(d, TZ, 'EEE dd.MM.') + ' · ' + name, 'Neuer Eintrag auf der Warteliste\n\nTag: ' + Utilities.formatDate(d, TZ, 'EEEE, dd.MM.yyyy') + '\nWunsch: ' + what + '\nName: ' + name + '\nTelefon: ' + phone + (email ? '\nE-Mail: ' + email : '') + '\nSprache: ' + lang + '\nWhatsApp: https://wa.me/' + phone.replace(/\D/g, '').replace(/^0/, '49') + '\n\nWird etwas frei, bekommt der Kunde automatisch eine E-Mail (falls angegeben) und Sie eine Benachrichtigung.');
+  if (email) { try { var L = WLT[lang] || WLT.de; MailApp.sendEmail({ to: email, subject: L.s, htmlBody: wrap_('<p>' + esc_(L.p) + ' <b>' + Utilities.formatDate(d, TZ, 'dd.MM.yyyy') + '</b> (' + h + ' h).</p><p>' + esc_(L.p2) + '</p>'), name: 'Hobbywerkstatt am Rhein', replyTo: 'service@werkstatt-am-rhein.de' }); } catch (x) {} }
+  return json_({ ok: true });
+}
+function freeWindow_(d, t, h) {
+  var o = occupancy_(d), close = d.getDay() === 6 ? CFG.CLOSE_SAT : CFG.CLOSE, now = new Date(), run = 0, cand = t === 'big' ? CFG.BIG : (d.getDay() === 6 ? CFG.LIFTS_SAT : CFG.LIFTS_WEEK);
+  for (var hr = CFG.OPEN; hr < close; hr++) {
+    var free = t === 'floor' ? CFG.FLOOR_CAP - (o.floor[hr] || 0) : cand.filter(function (n) { return (o.lifts[n] || []).indexOf(hr) < 0; }).length - (t === 'big' ? 0 : (o.any[hr] || 0));
+    if (free > 0 && at_(d, hr) > now) { run++; if (run >= h) return hr - h + 1; } else run = 0;
+  }
+  return -1;
+}
+function waitCheck_() {
+  var a = wlGet_(); if (!a.length) return;
+  var today = isoDay_(new Date()), changed = false, keep = [];
+  a.forEach(function (w) {
+    if (w.d < today) { changed = true; return; }
+    if (!w.sent) {
+      var d = parseDay_(w.d), st = freeWindow_(d, w.t, w.h);
+      if (st >= 0) {
+        var link = SITE + langPath_(w.lang) + 'buchen.html#t=' + w.t + '&h=' + w.h, when = Utilities.formatDate(d, TZ, 'EEE dd.MM.yyyy') + ' ab ' + pad_(st) + ':00';
+        if (w.email) { try { var L = WLT[w.lang] || WLT.de; MailApp.sendEmail({ to: w.email, subject: L.fs + ' ' + Utilities.formatDate(d, TZ, 'dd.MM.'), htmlBody: wrap_('<p>' + esc_(L.fp) + ' <b>' + Utilities.formatDate(d, TZ, 'dd.MM.yyyy') + ', ' + pad_(st) + ':00</b></p>' + btn_(link, L.fb, true) + '<p>' + esc_(L.fn) + '</p>'), name: 'Hobbywerkstatt am Rhein', replyTo: 'service@werkstatt-am-rhein.de' }); } catch (x) {} }
+        notify_('Warteliste: Platz frei für ' + w.name + ' – ' + when, 'Für diesen Wartelisten-Kunden ist jetzt etwas frei:\n\n' + w.name + ' · ' + w.phone + '\nTag: ' + when + ' (' + w.h + ' Std. gewünscht)\n' + (w.email ? 'Der Kunde hat automatisch eine E-Mail bekommen.\n' : 'Keine E-Mail angegeben – bitte per WhatsApp melden:\n') + 'https://wa.me/' + w.phone.replace(/\D/g, '').replace(/^0/, '49') + '\nBuchungslink: ' + link);
+        w.sent = 1; changed = true;
+      }
+    }
+    keep.push(w);
+  });
+  if (changed) wlSet_(keep);
+}
+
+/* ===================== Gutscheine (Bestellung, Bezahlung vor Ort) ===================== */
+var GST = {
+  de: { s: 'Ihre Gutschein-Bestellung – Hobbywerkstatt am Rhein', p: 'vielen Dank für Ihre Bestellung! Wir legen sie bereit. Bitte holen Sie sie in der Werkstatt ab und bezahlen Sie dort (bar oder per Überweisung).', h: 'Öffnungszeiten: Mo–Fr 9–18, Sa 9–19 Uhr · Betriebsurlaub 23.12.2026–10.01.2027' },
+  en: { s: 'Your voucher order – Hobbywerkstatt am Rhein', p: 'thank you for your order! We will prepare it. Please collect it at the workshop and pay there (cash or bank transfer).', h: 'Opening hours: Mon–Fri 9–18, Sat 9–19 · Closed 23 Dec 2026 – 10 Jan 2027' },
+  uk: { s: 'Ваше замовлення сертифіката – Hobbywerkstatt am Rhein', p: 'дякуємо за замовлення! Ми його підготуємо. Заберіть, будь ласка, у майстерні й оплатіть на місці (готівкою або переказом).', h: 'Графік: Пн–Пт 9–18, Сб 9–19 · Відпустка 23.12.2026–10.01.2027' },
+  ru: { s: 'Ваш заказ сертификата – Hobbywerkstatt am Rhein', p: 'спасибо за заказ! Мы его подготовим. Заберите, пожалуйста, в мастерской и оплатите на месте (наличными или переводом).', h: 'Время работы: Пн–Пт 9–18, Сб 9–19 · Отпуск 23.12.2026–10.01.2027' },
+  pl: { s: 'Twoje zamówienie bonu – Hobbywerkstatt am Rhein', p: 'dziękujemy za zamówienie! Przygotujemy je. Odbierz je w warsztacie i zapłać na miejscu (gotówką lub przelewem).', h: 'Godziny: pn–pt 9–18, sob 9–19 · Przerwa 23.12.2026–10.01.2027' }
+};
+function voucher_(b) {
+  var KIND = { v25: ['Wertgutschein 25 €', 25], v50: ['Wertgutschein 50 €', 50], v100: ['Wertgutschein 100 €', 100], day: ['Tagespaket-Gutschein (8 Std. Hebebühne mit Werkzeugwagen)', 125], '10h': ['10-Stunden-Karte', 155], own: ['Wertgutschein', 0] };
+  var k = KIND[b.kind] ? b.kind : null, name = String(b.name || '').slice(0, 80).trim(), phone = String(b.phone || '').slice(0, 40).trim(), lang = String(b.lang || 'de').slice(0, 2);
+  var email = String(b.email || '').trim().slice(0, 120); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) email = '';
+  if (!k || !name || !phone) return json_({ ok: false, err: 'invalid' });
+  var cache = CacheService.getScriptCache(), rk = 'g:' + phone.replace(/\D/g, ''), cnt = +(cache.get(rk) || 0); if (cnt >= 5) return json_({ ok: false, err: 'rate' });
+  cache.put(rk, String(cnt + 1), 3600);
+  var amount = k === 'own' ? Math.max(10, Math.min(1000, Math.round(+b.amount || 0))) : KIND[k][1], qty = Math.max(1, Math.min(5, parseInt(b.qty, 10) || 1));
+  var title = KIND[k][0] + (k === 'own' ? ' ' + amount + ' €' : ''), total = amount * qty;
+  var code = 'G' + Utilities.formatDate(new Date(), TZ, 'ddHHmm') + Math.floor(Math.random() * 90 + 10);
+  var lines = [qty + '× ' + title, 'Summe: ' + total.toFixed(2).replace('.', ',') + ' € (Bezahlung vor Ort)', 'Für: ' + (String(b.forname || '').slice(0, 80) || '–'), 'Abholung: ' + (String(b.pick || '').slice(0, 60) || '–'), 'Nachricht: ' + (String(b.note || '').slice(0, 300) || '–'), '', 'Besteller: ' + name, 'Telefon: ' + phone, email ? 'E-Mail: ' + email : '', 'Sprache: ' + lang, 'Bestellnr.: ' + code, 'WhatsApp: https://wa.me/' + phone.replace(/\D/g, '').replace(/^0/, '49')].filter(String);
+  notify_('🎁 Gutschein-Bestellung ' + code + ': ' + qty + '× ' + title + ' – ' + name, 'Neue Gutschein-Bestellung über die Website (Bezahlung bei Abholung):\n\n' + lines.join('\n') + '\n\nBitte Gutschein vorbereiten (Nummer ' + code + ') und den Kunden bei Fragen per WhatsApp kontaktieren.');
+  if (email) { try { var L = GST[lang] || GST.de, M = MT[lang] || MT.de; MailApp.sendEmail({ to: email, subject: L.s, htmlBody: wrap_('<p>' + esc_(M.hi) + ' ' + esc_(name) + ',</p><p>' + esc_(L.p) + '</p><table style="border-collapse:collapse;margin:10px 0"><tr><td style="padding:4px 14px 4px 0;color:#6b7590">#</td><td style="font-weight:600">' + code + '</td></tr><tr><td style="padding:4px 14px 4px 0;color:#6b7590">✓</td><td style="font-weight:600">' + qty + '× ' + esc_(title) + '</td></tr><tr><td style="padding:4px 14px 4px 0;color:#6b7590">€</td><td style="font-weight:600">' + total.toFixed(2).replace('.', ',') + ' €</td></tr></table><p>' + esc_(isoDay_(new Date()) > '2027-01-10' ? L.h.split(' · ')[0] : L.h) + '</p>' + btn_(MAPS, M.route, true) + '<p>' + esc_(M.q) + ' <a href="' + WA + '">+49 1575 078 2128</a></p>'), name: 'Hobbywerkstatt am Rhein', replyTo: 'service@werkstatt-am-rhein.de' }); } catch (x) {} }
+  return json_({ ok: true, code: code });
 }
