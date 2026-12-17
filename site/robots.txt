@@ -1,3 +1,3 @@
 User-agent: *
 Allow: /
-Sitemap: https://hobbywerkstatt-oestrich-winkel.de/sitemap.xml
+Sitemap: https://www.hobbywerkstatt-oestrich-winkel.de/sitemap.xml

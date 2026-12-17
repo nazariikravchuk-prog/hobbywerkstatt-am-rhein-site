@@ -4,15 +4,17 @@ from urllib.parse import quote
 from content import *
 import fx as FX
 import tools as TLS
+from blog import POSTS
+from cities import CITIES
 from ui2 import TX
 
-BASE = "https://hobbywerkstatt-oestrich-winkel.de/"
+BASE = "https://www.hobbywerkstatt-oestrich-winkel.de/"
 OUT = "site"
 ENDPOINT = open("endpoint.txt").read().strip() if os.path.exists("endpoint.txt") else ""
 e = lambda s: H.escape(str(s), quote=True)
 def up(c): return "" if c == "de" else "../"
 def pre(c): return "" if c == "de" else c + "/"
-def url(c, page): return BASE + pre(c) + ("" if page == "index.html" else page)
+def url(c, page): return BASE + pre(c) + ("" if page == "index.html" else (page[:-5] if page.endswith(".html") else page))
 def wal(c, txt=None): return "https://wa.me/" + WA + "?text=" + quote(txt or T["wa_hello"][c])
 
 def _mincss(c):
@@ -84,6 +86,9 @@ HOBBY_CSS = """
 .pxl{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}.pxl li{display:flex;justify-content:space-between;gap:10px}.pxl input{accent-color:#f8b703}
 .ptot{display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px;font-size:18px}.ptot b{font:700 36px/1 "Barlow Condensed",sans-serif;color:var(--accent)}
 .plan .btn{margin-top:10px}
+@media(max-width:760px){.top .wrap{flex-wrap:wrap}.nav{justify-content:space-between}.nav>a:not(.btn){font-size:14px}.nav>a.btn{display:none}.logo span b{font-size:19px}}
+@media(max-width:420px){.nav>a[href*='regeln']{display:none}}
+.artwrap{align-items:start}.artwrap article picture img,.artwrap article img{width:100%;height:auto;border-radius:16px;margin-bottom:10px}.jobbox{position:sticky;top:90px}.jobbox .btn{margin-top:10px}
 /* booking extras */
 .xg h4{margin:14px 0 8px;font-size:15px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}.xchips{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
 .xc{display:flex;align-items:center;gap:10px;border:2px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;background:var(--card)}.xc input{width:20px;height:20px;accent-color:#f8b703;flex:0 0 auto}.xc span{flex:1;font-size:15px;line-height:1.25}.xc b{white-space:nowrap;font-size:15px}.xc b small{font-weight:500;color:var(--mute)}
@@ -109,26 +114,30 @@ def pic(c, key, alt="", cls="", big=False, lazy=True):
                 f'<img src="{s}.webp" srcset="{s}-s.webp 640w, {s}.webp 1200w" sizes="(max-width:860px) 92vw, 560px" width="1200" height="800" alt="{e(alt)}" fetchpriority="high" decoding="async"></picture></figure>')
     return f'<picture><source type="image/avif" srcset="{s}-s.avif"><img src="{s}-s.webp" width="640" height="400" alt="{e(alt)}"{" loading=\"lazy\"" if lazy else ""} decoding="async" class="{cls}"></picture>'
 
-def head(c, page, title, desc):
+def head(c, page, title, desc, alt=True, base=False, extra=None):
     alts = "".join(f'<link rel="alternate" hreflang="{HTML_LANG[l]}" href="{url(l, page)}">' for l in LANGS) + f'<link rel="alternate" hreflang="x-default" href="{url("de", page)}">'
+    if not alt: alts = ""
     ld = {"@context": "https://schema.org", "@type": "AutoRepair", "name": "Hobbywerkstatt am Rhein", "url": BASE, "telephone": PHONE_H, "email": MAIL,
-          "image": BASE + "assets/photo/about.webp", "priceRange": "€",
+          "image": BASE + "assets/photo/about.webp", "priceRange": "€", "logo": BASE + "assets/mark.webp",
+          "areaServed": [{"@type": "City", "name": n} for n in ("Wiesbaden", "Mainz", "Oestrich-Winkel", "Eltville am Rhein", "Geisenheim", "Rüdesheim am Rhein", "Frankfurt am Main")],
+          "sameAs": ["https://www.facebook.com/61570493396051", "https://www.werkstatt-am-rhein.de/"],
+          "makesOffer": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Hebebühne mieten"}, "price": "14.50", "priceCurrency": "EUR", "unitText": "Stunde"}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Hebebühne mit Werkzeugwagen"}, "price": "17.50", "priceCurrency": "EUR", "unitText": "Stunde"}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Tagespaket 8 Stunden"}, "price": "125", "priceCurrency": "EUR"}],
           "address": {"@type": "PostalAddress", "streetAddress": "Rheingaustraße 19", "postalCode": "65375", "addressLocality": "Oestrich-Winkel", "addressCountry": "DE"},
           "geo": {"@type": "GeoCoordinates", "latitude": 50.0016, "longitude": 8.0236},
           "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], "opens": "09:00", "closes": "19:00"}],
           "aggregateRating": {"@type": "AggregateRating", "ratingValue": "4.9", "reviewCount": NREV}}
     return f"""<!DOCTYPE html><html lang="{HTML_LANG[c]}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url(c, page)}">{alts}
+{'<base href="/">' if base else ''}<title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url(c, page)}">{alts}
 <meta property="og:type" content="website"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url(c, page)}"><meta property="og:locale" content="{LOCALE[c]}"><meta property="og:image" content="{BASE}assets/photo/about.webp">
 <meta name="theme-color" content="#232f55"><link rel="icon" href="{up(c)}assets/favicon.png" type="image/png"><link rel="apple-touch-icon" href="{up(c)}assets/apple-touch-icon.png">
 <link rel="preload" href="/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/s.{CSS_H}.css"><script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script></head><body>"""
+<link rel="stylesheet" href="/assets/css/s.{CSS_H}.css"><script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>{''.join('<script type="application/ld+json">' + json.dumps(x, ensure_ascii=False) + '</script>' for x in (extra or []))}</head><body>"""
 
-def topbar(c, page):
+def topbar(c, page, home=False):
     n = T["nav"][c]
     links = [("preise.html", n[0]), ("index.html#buehnen", n[1]), ("werkzeug.html", TX["nav_tools"][c]), ("regeln.html", n[3]), ("#kontakt", n[4])]
-    nav = "".join(f'<a href="{h}" class="{"hide-s" if i in (1, 2) else ""}">{e(t)}</a>' for i, (h, t) in enumerate(links))
-    lang = "".join(f'<a href="{up(c)}{pre(l)}{page}"{" aria-current=\"true\"" if l == c else ""} hreflang="{HTML_LANG[l]}">{LNAME[l]}</a>' for l in LANGS)
+    nav = "".join(f'<a href="{h}" class="{"hide-s" if i in (1, 4) else ""}">{e(t)}</a>' for i, (h, t) in enumerate(links))
+    lang = "".join(f'<a href="{up(c)}{pre(l)}{"" if home else page}"{" aria-current=\"true\"" if l == c else ""} hreflang="{HTML_LANG[l]}">{LNAME[l]}</a>' for l in LANGS)
     return f"""<div class="notice">{e(UI['vacation'][c])}</div>
 <header class="top"><div class="wrap"><a class="logo" href="index.html"><img src="{up(c)}assets/mark.webp" alt="" width="200" height="63"><span><b>HOBBYWERKSTATT</b><small>am Rhein</small></span></a>
 <nav class="nav" aria-label="Menu">{nav}<span class="lang">{lang}</span><a class="btn btn-main" href="buchen.html">{e(T['book_s'][c])}</a></nav></div></header>"""
@@ -144,11 +153,85 @@ def footer(c):
     lg = UI["legal"][c]
     return f"""<footer class="band"><div class="wrap"><div><h3>Hobbywerkstatt am Rhein</h3><p>Rheingaustraße 19<br>65375 Oestrich-Winkel<br><a href="{wal(c)}">{PHONE_H}</a><br><a href="mailto:{MAIL}">{MAIL}</a></p></div>
 <div><h3>{e(T['tag'][c])}</h3><ul><li><a href="preise.html">{e(T['nav'][c][0])}</a></li><li><a href="buchen.html">{e(T['book'][c])}</a></li><li><a href="regeln.html">{e(T['nav'][c][3])}</a></li><li><a href="{KFZ}{'' if c == 'de' else c + '/'}" rel="noopener">{e(UI['kfz_link'][c])}</a></li></ul></div>
-<div><h3>{e(UI['hours'][c])}</h3><p>{e(UI['hours_v'][c])}</p></div></div>
+<div><h3>{e(UI['hours'][c])}</h3><p>{e(UI['hours_v'][c])}</p><h3 style="margin-top:14px">Ratgeber</h3><ul>{FOOT_LINKS}</ul></div></div>
 <div class="wrap legal" style="margin-top:22px"><span>© 2026 Hobbywerkstatt am Rhein · Nazarii Kravchuk</span> <span><a href="{up(c)}impressum.html">{lg[0]}</a> · <a href="{up(c)}datenschutz.html">{lg[1]}</a> · <a href="{up(c)}agb.html">{lg[2]}</a> · <a href="{up(c)}widerrufsrecht.html">{lg[3]}</a></span></div></footer>
 <a class="wa-float" href="{wal(c)}" aria-label="WhatsApp"><svg viewBox="0 0 32 32" width="30" height="30"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm5.8 15.7c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.7 3.7 0 0 0-1.1 2.7 6.4 6.4 0 0 0 1.4 3.4 14.5 14.5 0 0 0 5.6 4.9c2 .9 2.8 1 3.8.8a3.2 3.2 0 0 0 2.1-1.5 2.6 2.6 0 0 0 .2-1.5c-.1-.2-.3-.3-.6-.4z"/></svg></a>
 <nav class="mbar" aria-label="Quick actions"><a href="buchen.html">📅 {e(T['book_s'][c])}</a><a href="{wal(c)}" class="wa">WhatsApp</a><a href="tel:{PHONE_T}">📞 {PHONE_H[-8:]}</a></nav>
 {FX.FX_JS.replace("'/api/ev'", "'/api/ev'")}</body></html>"""
+
+FOOT_LINKS = "".join(f'<li><a href="/{x["slug"]}">{e(x["h1"].split(" – ")[0])}</a></li>' for x in CITIES) + '<li><a href="/blog/">Alle Anleitungen →</a></li>'
+
+def bcrumb(items):
+    return {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate(items)]}
+
+def secs_html(secs):
+    out = ""
+    for h, body in secs:
+        out += f"<h2>{e(h)}</h2>"
+        if isinstance(body, dict):
+            tag = "ol" if "ol" in body else "ul"
+            out += f"<{tag}>" + "".join(f"<li>{e(x)}</li>" for x in body[tag]) + f"</{tag}>"
+        else:
+            out += "".join(f"<p>{e(x)}</p>" for x in body)
+    return out
+
+def job_box(jid):
+    j = next((x for x in TLS.JOBS if x[0] == jid), None)
+    if not j: return ""
+    t, h, xs = j[3], j[2], j[4]
+    cart = t != "floor"
+    rate = (13 if cart else 10) if t == "floor" else (17.5 if cart else 14.5)
+    base = 125 + (h - 8) * 17.5 if (t != "floor" and h >= 8) else rate * h
+    rows, tot = "", base
+    for x in xs:
+        tl = next(y for y in TLS.TOOLS if y[0] == x)
+        q = 4 if tl[3] == "wheel" else (h if tl[3] == "h" else 1)
+        v = (tl[2] or 0) * q; tot += v
+        rows += f"<tr><td>{e(tl[4][0])}</td><td>{fmt_eur(v)}</td></tr>"
+    place = {"lift": "Hebebühne", "big": "Bühne 7 bis 6 t", "floor": "Platz ohne Bühne"}[t] + (" mit Werkzeugwagen" if cart else "")
+    link = f"buchen.html#t={t}&cart={1 if cart else 0}&h={h}&x={','.join(xs)}&job={quote(j[1][0])}"
+    return f"""<aside class="pblock jobbox"><h2>Das kostet es bei uns</h2><table class="ptab"><tr><td>{e(place)}, ca. {h} Std.</td><td>{fmt_eur(base)}</td></tr>{rows}<tr><td><b>Geschätzt gesamt</b></td><td><b>{fmt_eur(tot)}</b></td></tr></table>
+<p class="note">Richtwert – berechnet wird die tatsächliche Zeit. Alle Preise inkl. MwSt.</p><a class="btn btn-main" href="{link}">Mit diesem Plan buchen</a> <a class="btn btn-ghost" href="werkzeug.html">Alle Werkzeugpreise</a></aside>"""
+
+def fmt_eur(v):
+    s = f"{v:.2f}".replace(".", ",")
+    return (s[:-3] if s.endswith(",00") else s) + " €"
+
+def page_post(pst):
+    c = "de"; path = f"blog/{pst['slug']}/"
+    art = {"@context": "https://schema.org", "@type": "BlogPosting", "headline": pst["h1"], "description": pst["desc"], "datePublished": pst["date"], "dateModified": pst["date"],
+           "author": {"@type": "Organization", "name": "Hobbywerkstatt am Rhein"}, "publisher": {"@type": "Organization", "name": "Hobbywerkstatt am Rhein", "logo": {"@type": "ImageObject", "url": BASE + "assets/mark.webp"}},
+           "image": BASE + f"assets/photo/{pst['photo']}.webp", "mainEntityOfPage": BASE + path}
+    bc = bcrumb([("Startseite", BASE), ("Ratgeber", BASE + "blog/"), (pst["h1"], BASE + path)])
+    rel = [x for x in POSTS if x["slug"] != pst["slug"]][:5]
+    relh = "".join(f'<li><a href="blog/{x["slug"]}/">{e(x["h1"])}</a></li>' for x in rel)
+    body = f"""<main><section class="phead slim"><div class="wrap"><div class="crumb"><a href="index.html">Startseite</a> › <a href="blog/">Ratgeber</a></div><h1>{e(pst['h1'])}</h1><p>{e(pst['intro'])}</p></div></section>
+<section class="band"><div class="wrap two artwrap"><article class="legal-text">{pic(c, pst['photo'], pst['h1'])}{secs_html(pst['secs'])}</article>
+<div>{job_box(pst['job']) if pst['job'] else '<aside class="pblock jobbox"><h2>Hebebühne buchen</h2><p>Hebebühne 14,50 € pro Stunde, mit Werkzeugwagen 17,50 €. Tagespaket 125 €.</p><a class="btn btn-main" href="buchen.html">Jetzt online buchen</a> <a class="btn btn-ghost" href="werkzeug.html">Werkzeugpreise</a></aside>'}
+<div class="pblock" style="margin-top:16px"><h2>Weitere Anleitungen</h2><ul>{relh}</ul></div></div></div></section>
+{contact(c)}</main>"""
+    return head(c, path, pst["title"], pst["desc"], alt=False, base=True, extra=[art, bc]) + topbar(c, path, home=True) + body + footer(c)
+
+def page_blog_index():
+    c = "de"; path = "blog/"
+    cards = "".join(f'<a class="pc" href="blog/{x["slug"]}/" style="text-decoration:none;color:inherit">{pic(c, x["photo"], x["h1"])}<h3 style="margin-top:12px">{e(x["h1"])}</h3><p class="per">{e(x["desc"][:140])}…</p></a>' for x in POSTS)
+    return head(c, path, "Ratgeber: Auto selber reparieren – Anleitungen | Hobbywerkstatt am Rhein", "Anleitungen zum Selberschrauben: Ölwechsel, Bremsen, Reifen, Kupplung, Zahnriemen, Auspuff, HU-Vorbereitung – mit Preisen für Hebebühne und Werkzeug in der Mietwerkstatt bei Wiesbaden und Mainz.", alt=False, base=True, extra=[bcrumb([("Startseite", BASE), ("Ratgeber", BASE + "blog/")])]) + topbar(c, path, home=True) + f"""<main><section class="phead slim"><div class="wrap"><div class="crumb"><a href="index.html">Startseite</a> › Ratgeber</div><h1>Ratgeber: Auto selber reparieren</h1><p>Schritt-für-Schritt-Anleitungen aus unserer Mietwerkstatt – mit Zeitbedarf und Kosten.</p></div></section>
+<section class="band"><div class="wrap"><div class="pcards">{cards}</div></div></section>{contact(c)}</main>""" + footer(c)
+
+def page_city(ct):
+    c = "de"; path = ct["slug"]
+    faq = "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in ct["faq"])
+    fld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in ct["faq"]]}
+    bc = bcrumb([("Startseite", BASE), (ct["h1"].split(" – ")[0], BASE + path)])
+    route = "".join(f"<li>{e(x)}</li>" for x in ct["route"]); why = "".join(f"<li>{e(x)}</li>" for x in ct["why"])
+    return head(c, path, ct["title"], ct["desc"], alt=False, extra=[fld, bc]) + topbar(c, path, home=True) + f"""<main>
+<section class="hero"><div class="wrap"><div><a class="live" id="live" href="buchen.html" hidden><span></span></a><h1>{e(ct['h1'])}</h1><p class="lead">{e(ct['lead'])}</p>
+<div class="cta"><a class="btn btn-main" href="buchen.html">Hebebühne online buchen</a><a class="btn btn-ghost" href="{MAPS}" rel="noopener">Route planen</a></div></div>{pic(c, ct['photo'], ct['h1'], big=True)}</div></section>
+<section class="band"><div class="wrap two"><div class="pblock"><h2>Anfahrt aus {e(ct['city'])}</h2><ul>{route}</ul></div><div class="pblock"><h2>Warum Schrauber aus {e(ct['city'])} zu uns kommen</h2><ul>{why}</ul></div></div></section>
+<section class="band soft"><div class="wrap"><h2>Preise</h2>{pcards(c)}<p style="margin-top:14px"><a href="werkzeug.html"><b>Alle Werkzeug- und Extra-Preise →</b></a></p></div></section>
+{planner(c)}
+<section class="band"><div class="wrap"><h2>Häufige Fragen aus {e(ct['city'])}</h2>{faq}<h2 style="margin-top:26px">Anleitungen</h2><ul>{''.join(f'<li><a href="blog/{x["slug"]}/">{e(x["h1"])}</a></li>' for x in POSTS[:6])}</ul></div></section>
+{contact(c)}</main>""" + hwcfg(c) + footer(c)
 
 def pcards(c):
     out = ""
@@ -310,6 +393,20 @@ def legal(kind):
         body = open("legal_widerruf.html", encoding="utf-8").read()
     return head(c, kind + ".html", title, title) + topbar(c, kind + ".html") + f'<main><section class="band"><div class="wrap legal-text" style="max-width:820px">{body}</div></section></main>' + footer(c)
 
+
+K = "https://www.werkstatt-am-rhein.de/"
+REDIRECTS = [
+ ("/leistungen/", "/", 301), ("/leistungen/reifenwechsel-und-auswuchten/*", K + "reifenservice", 301), ("/leistungen/partikelfilter-reinigung/*", K + "dpf-reinigen-statt-tauschen", 301),
+ ("/leistungen/multimedia-und-rueckfahrkamera-nachruesten/*", K + "multimedia", 301),
+ ("/preisliste/", "/preise", 301), ("/preisliste/platz-ohne-buehne/", "/preise", 301), ("/preisliste/hebebuehnen/", "/preise", 301),
+ ("/preisliste/service-und-parken/", "/werkzeug#park", 301), ("/preisliste/werkzeug-und-preise/", "/werkzeug", 301),
+ ("/kontakt/", "/#kontakt", 301), ("/online-buchen/", "/buchen", 301), ("/dom-na-kolesah-do-6-t/", "/ru/", 301), ("/arenda-podemnika/", "/ru/buchen", 301),
+ ("/nashi-uslugi/", "/ru/", 301), ("/nashi-poslugi/", "/uk/", 301), ("/nashi-poslugi/orenda-pidyomnika/", "/uk/buchen", 301), ("/nashi-poslugi/budinok-na-kolesah-do-6-t/", "/uk/", 301),
+ ("/our-services/", "/en/", 301), ("/werkstattordnung/", "/regeln", 301), ("/werkstattordnung/werkstattordnung-l-de/", "/regeln", 301),
+ ("/werkstattordnung/workshop-rules-l-en/", "/en/regeln", 301), ("/werkstattordnung/pravila-masterskoy-l-ru/", "/ru/regeln", 301), ("/werkstattordnung/pravila-maysterni-l-ua/", "/uk/regeln", 301),
+ ("/portfolio/", "/", 301),
+]
+
 def write(path, s):
     p = os.path.join(OUT, path); os.makedirs(os.path.dirname(p), exist_ok=True); open(p, "w", encoding="utf-8").write(s)
 
@@ -318,12 +415,18 @@ for c in LANGS:
     d = pre(c)
     for name, fn in (("index.html", page_index), ("preise.html", page_prices), ("werkzeug.html", page_tools), ("regeln.html", page_rules), ("buchen.html", page_book)):
         write(d + name, fn(c)); n += 1
+for pst in POSTS:
+    write(f"blog/{pst['slug']}/index.html", page_post(pst)); n += 1
+write("blog/index.html", page_blog_index()); n += 1
+for ct in CITIES:
+    write(ct["slug"] + ".html", page_city(ct)); n += 1
 for k in ("impressum", "datenschutz", "agb", "widerrufsrecht"):
     write(k + ".html", legal(k)); n += 1
     for c in LANGS[1:]:
-        write(c + "/" + k + ".html", f'<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=../{k}.html"><link rel="canonical" href="{BASE}{k}.html">'); n += 1
-sm = "".join(f"<url><loc>{url(c, p)}</loc></url>" for c in LANGS for p in ("index.html", "preise.html", "werkzeug.html", "buchen.html", "regeln.html")) + "".join(f"<url><loc>{BASE}{k}.html</loc></url>" for k in ("impressum", "datenschutz", "agb", "widerrufsrecht"))
+        write(c + "/" + k + ".html", f'<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=../{k}.html"><link rel="canonical" href="{BASE}{k}">'); n += 1
+sm = "".join(f"<url><loc>{url(c, p)}</loc></url>" for c in LANGS for p in ("index.html", "preise.html", "werkzeug.html", "buchen.html", "regeln.html")) + "".join(f"<url><loc>{BASE}{k}</loc></url>" for k in ("impressum", "datenschutz", "agb", "widerrufsrecht")) + f"<url><loc>{BASE}blog/</loc></url>" + "".join(f"<url><loc>{BASE}blog/{x['slug']}/</loc><lastmod>{x['date']}</lastmod></url>" for x in POSTS) + "".join(f"<url><loc>{BASE}{x['slug']}</loc></url>" for x in CITIES)
 write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>')
+write("_redirects", "\n".join(f"{a} {b} {c}" for a, b, c in REDIRECTS) + "\n")
 write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {BASE}sitemap.xml\n")
 write("_headers", "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/assets/*\n  Cache-Control: public, max-age=604800\n/assets/css/*\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable\n")
 print("ok", n)
