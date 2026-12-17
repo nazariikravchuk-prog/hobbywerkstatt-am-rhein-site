@@ -68,8 +68,7 @@ fetch(C.ep+'?a=avail&d='+iso(day)).then(function(r){return r.json()}).then(funct
  if(!isToday)document.getElementById('hallcap').textContent=X.hall_day+' '+day.toLocaleDateString(LOC,{weekday:'short',day:'numeric',month:'short'});
  H.classList.add('ready');
  [].forEach.call(H.querySelectorAll('.bay'),function(b){var n=+b.dataset.n,s=b.querySelector('.s');
-  var rent=n===7||n<=3||(n===5&&sat);if(!rent){b.classList.add('off');return}
-  if(n===5){b.classList.remove('mech');b.querySelector('.k').textContent=X.b_pkw}
+  var rent=n===7||n<=3||(n===5&&sat);if(!rent){b.removeAttribute('href');return}b.classList.remove('full')
   var busy=L[n]||[];function isB(h){return busy.indexOf(h)>=0}
   if(!isB(h0)){var e=h0;while(e<CL&&!isB(e))e++;b.classList.add('free');s.textContent=(e>=CL&&h0===C.open)?X.b_freeall:X.b_free+' '+hh(e)}
   else{var f=h0;while(f<CL&&isB(f))f++;if(f<CL){b.classList.add('soon');s.textContent=X.b_busy+' '+hh(f)}else{b.classList.add('full');s.textContent=X.b_full}}

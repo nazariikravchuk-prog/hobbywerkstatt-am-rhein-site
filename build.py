@@ -368,15 +368,15 @@ def page_tools(c):
 {contact(c)}<script type="application/ld+json">{ld}</script></main>""" + hwcfg(c) + footer(c)
 
 def hall(c):
-    kinds = {7: TX["b_big"][c]}
     bays = ""
     for n in range(1, 8):
-        mech = n in (4, 6)
-        cls = "bay mech" if mech else ("bay sat" if n == 5 else "bay")
-        sub = TX["b_mech"][c] if mech else (TX["b_sat"][c] if n == 5 else kinds.get(n, TX["b_pkw"][c]))
-        tag = "div" if mech else "a"
-        href = "" if mech else f' href="buchen.html#t={"big" if n == 7 else "lift"}"'
-        bays += f'<{tag} class="{cls}{" big" if n == 7 else ""}" data-n="{n}"{href}><b>{n}</b><span class="k">{e(sub)}</span><span class="s"></span></{tag}>'
+        rent = n in (1, 2, 3, 5, 7)
+        k = TX["b_big"][c] if n == 7 else TX["b_pkw"][c]
+        st = TX["b_sat"][c] if n == 5 else ("" if rent else TX["b_booked"][c])
+        cls = "bay" + (" big" if n == 7 else "") + ("" if n in (1, 2, 3, 7) else " full")
+        tag = "a" if rent else "div"
+        href = f' href="buchen.html#t={"big" if n == 7 else "lift"}"' if rent else ""
+        bays += f'<{tag} class="{cls}" data-n="{n}"{href}><b>{n}</b><span class="k">{e(k)}</span><span class="s">{e(st)}</span></{tag}>'
     return f'''<div class="hall" id="hall"><div class="hallhd"><span class="dot"></span><span id="hallcap">{e(TX["hall_now"][c])}</span></div><div class="bays">{bays}</div><p class="halltip">{e(TX["hall_tap"][c])}</p></div>'''
 
 def page_index(c):
