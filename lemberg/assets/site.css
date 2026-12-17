@@ -292,3 +292,23 @@ ol.flow{grid-template-columns:1fr}ol.flow li{padding:0 0 22px 58px}ol.flow li::a
 @media (max-width:980px){.side{position:static}}
 .prose h2{scroll-margin-top:90px}
 ::selection{background:#E3C77E;color:#01362C}
+
+/* hero 3d */
+.hero .hero3d{display:block;margin:0}
+.hero3d .stage{aspect-ratio:5/4;border-radius:24px;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.hero3d .poster{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;transition:opacity .8s ease;pointer-events:none}
+.hero3d .poster .iso{width:118%;max-width:none;margin:0}
+.hero3d .stage.ready .poster{opacity:0}
+.hero3d canvas{opacity:0;transition:opacity .8s ease}.hero3d .stage.ready canvas{opacity:1}
+.steps3d.chips{flex-direction:row;flex-wrap:wrap;gap:6px;margin-top:14px;justify-content:center}
+.steps3d.chips li{flex:0 0 auto}
+.steps3d.chips button{padding:7px 14px 7px 36px;border-radius:999px;border:1px solid rgba(190,154,68,.3)}
+.steps3d.chips button::before{left:7px;top:5px;width:22px;height:22px;font-size:12px}
+.steps3d.chips b{font-size:13.5px;font-weight:600;color:#DCE6E0}
+.steps3d.chips button[aria-pressed=true] b{color:#F4F2E8}
+.steps3d.chips .bar{left:36px;right:14px;bottom:3px;height:2px}
+@media (max-width:980px){.hero .hero3d{margin-top:12px}.hero3d .stage{order:0;aspect-ratio:1/1}.steps3d.chips button{padding:6px 10px 6px 32px}.steps3d.chips b{font-size:12.5px}}
+
+.hero .wrap.hgrid{grid-template-areas:"t s" "a s";grid-template-rows:auto 1fr;row-gap:0}
+.hgrid .htext{grid-area:t}.hgrid .aud{grid-area:a;align-self:start}.hgrid .hero3d{grid-area:s;align-self:center}
+@media (max-width:980px){.hero .wrap.hgrid{grid-template-areas:"t" "s" "a";grid-template-rows:auto}}

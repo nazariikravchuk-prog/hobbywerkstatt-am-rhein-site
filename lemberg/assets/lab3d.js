@@ -318,7 +318,7 @@ export function initLab(stage) {
   function resize() {
     const r = stage.getBoundingClientRect(); W = Math.max(1, r.width); H = Math.max(1, r.height);
     renderer.setSize(W, H, false); camera.aspect = W / H;
-    camFactor = W / H < 1 ? 1.45 : W / H < 1.2 ? 1.15 : 1;
+    camFactor = W / H < 0.9 ? 1.45 : W / H < 1.05 ? 1.3 : W / H < 1.2 ? 1.12 : 1;
     camera.updateProjectionMatrix(); setCam(target, true); kick();
   }
 
