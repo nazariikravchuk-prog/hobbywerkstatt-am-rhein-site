@@ -328,8 +328,8 @@ export function initLab(stage) {
     let busy = dragging || Math.abs(rotTarget - rotY) > 0.0005 || camPos.distanceToSquared(camPosT) > 1e-4;
     for (const p of parts) {
       const want = vis(p, target);
-      if (want && p.t < 1) { p.wait += dt; if (p.wait >= p.delay) p.t = Math.min(1, p.t + dt * 1.6); busy = true; }
-      else if (!want && p.t > 0) { p.t = Math.max(0, p.t - dt * 2.6); busy = true; }
+      if (want && p.t < 1) { p.wait += dt; if (p.wait >= p.delay) p.t = Math.min(1, p.t + dt * 1.25); busy = true; }
+      else if (!want && p.t > 0) { p.t = Math.max(0, p.t - dt * 1.4); busy = true; }
       if (!want) p.wait = 0;
       apply(p);
     }
@@ -339,7 +339,7 @@ export function initLab(stage) {
     if (target === 4 && !reduce) { const ph = (clock * 0.4) % 1; ring.scale.setScalar(0.3 + ph * 0.85); ringMat.opacity = 0.5 * (1 - ph); busy = true; } else ringMat.opacity = 0;
     if (!touched && !reduce) { rotTarget = -0.15 + Math.sin(clock * 0.22) * 0.2; busy = true; }
     rotY += (rotTarget - rotY) * Math.min(1, dt * 6); world.rotation.y = rotY;
-    camPos.lerp(camPosT, Math.min(1, dt * 2.2)); camLook.lerp(camLookT, Math.min(1, dt * 2.2));
+    camPos.lerp(camPosT, Math.min(1, dt * 1.3)); camLook.lerp(camLookT, Math.min(1, dt * 1.3));
     camera.position.copy(camPos); camera.lookAt(camLook);
     world.updateMatrixWorld();
     placeHotspots(W, H);
