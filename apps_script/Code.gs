@@ -207,7 +207,7 @@ function autoHourly() {
   c.getEvents(new Date(now.getTime() + 18 * 36e5), new Date(now.getTime() + 27 * 36e5)).forEach(function (ev) {
     var to = ev.getTag('mail'); if (!to || ev.getTag('rem')) return;
     var i = evInfo_(ev), s = ev.getStartTime(), e = ev.getEndTime();
-    try { custMail_('remind', to, ev.getTag('lang') || 'de', { when: Utilities.formatDate(s, TZ, 'dd.MM.yyyy HH:mm') + '–' + Utilities.formatDate(e, TZ, 'HH:mm'), place: i.place, code: ev.getTag('code'), price: i.price, xs: i.xs, cancel: ev.getTag('cancel'), name: i.name, start: s, end: e, yes: ScriptApp.getService().getUrl() + '?a=yes&id=' + encodeURIComponent(ev.getId()) + '&k=' + token_(ev.getId()) }); ev.setTag('rem', '1'); } catch (x) {}
+    try { custMail_('remind', to, ev.getTag('lang') || 'de', { when: Utilities.formatDate(s, TZ, 'dd.MM.yyyy HH:mm') + '–' + Utilities.formatDate(e, TZ, 'HH:mm'), place: i.place, code: ev.getTag('code'), price: i.price, xs: i.xs, cancel: ev.getTag('cancel'), name: i.name, start: s, end: e }); ev.setTag('rem', '1'); } catch (x) {}
   });
   c.getEvents(new Date(now.getTime() - 6 * 36e5), new Date(now.getTime() - 1 * 36e5)).forEach(function (ev) {
     if (ev.getEndTime() > new Date(now.getTime() - 2 * 36e5)) return;
@@ -232,7 +232,6 @@ function setupTriggers() {
   ScriptApp.getProjectTriggers().forEach(function (tr) { if (['autoHourly', 'autoMorning', 'autoEvening', 'autoWeekly'].indexOf(tr.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(tr); });
   ScriptApp.newTrigger('autoHourly').timeBased().everyHours(1).create();
   ScriptApp.newTrigger('autoMorning').timeBased().atHour(7).nearMinute(15).everyDays(1).inTimezone(TZ).create();
-  ScriptApp.newTrigger('autoEvening').timeBased().atHour(17).nearMinute(30).everyDays(1).inTimezone(TZ).create();
   ScriptApp.newTrigger('autoWeekly').timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(7).nearMinute(30).inTimezone(TZ).create();
   return 'ok ' + ScriptApp.getProjectTriggers().length + ' Auslöser';
 }
