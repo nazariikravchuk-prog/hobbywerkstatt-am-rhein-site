@@ -86,6 +86,9 @@ HOBBY_CSS = """
 .pxl{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}.pxl li{display:flex;justify-content:space-between;gap:10px}.pxl input{accent-color:#f8b703}
 .ptot{display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px;font-size:18px}.ptot b{font:700 36px/1 "Barlow Condensed",sans-serif;color:var(--accent)}
 .plan .btn{margin-top:10px}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:20px}.why div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}.why b{display:block;font:700 22px/1.1 "Barlow Condensed",sans-serif;margin-bottom:6px}.why b::before{content:"✓ ";color:var(--accent)}.why p{margin:0;font-size:15px;color:var(--mute)}
+.bring{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px}.bring li{display:flex;gap:10px;align-items:flex-start}.bring li::before{content:"☐";font-size:20px;line-height:1;color:var(--accent)}
+.live small{font-weight:500;opacity:.85}
 @media(max-width:760px){.top .wrap{flex-wrap:wrap}.nav{justify-content:space-between}.nav>a:not(.btn){font-size:14px}.nav>a.btn{display:none}.logo span b{font-size:19px}}
 @media(max-width:420px){.nav>a[href*='regeln']{display:none}}
 .artwrap{align-items:start}.artwrap article picture img,.artwrap article img{width:100%;height:auto;border-radius:16px;margin-bottom:10px}.jobbox{position:sticky;top:90px}.jobbox .btn{margin-top:10px}
@@ -300,10 +303,11 @@ def page_index(c):
 <ul class="facts">{"".join("<li>" + e(f) + "</li>" for f in T['facts'][c])}</ul></div>{pic(c, 'about', T['tag'][c], big=True)}</div></section>
 <section class="stats band"><div class="wrap">{stats}</div></section>
 <section class="band"><div class="wrap"><h2>{e(T['how_h'][c])}</h2><div class="steps">{steps}</div></div></section>
+<section class="band soft"><div class="wrap"><h2>{e(TX['why_h'][c])}</h2><div class="why">{''.join(f'<div><b>{e(a)}</b><p>{e(b)}</p></div>' for a, b in TX['why'][c])}</div></div></section>
 <section class="band soft" id="buehnen"><div class="wrap"><h2>{e(T['lifts_h'][c])}</h2><p>{e(T['lifts_p'][c])}</p><div class="lifts">{lifts(c)}</div></div></section>
 <section class="band"><div class="wrap"><h2>{e(T['p_h1'][c])}</h2><p>{e(T['p_lead'][c])}</p>{pcards(c)}<p style="margin-top:16px"><a href="preise.html">{e(UI['all_prices'][c])} →</a></p></div></section>
 <section class="band soft"><div class="wrap two"><div><h2>{e(UI['camper_h'][c])}</h2><p>{e(UI['camper_p'][c])}</p><a class="btn btn-main" href="buchen.html#t=big">{e(T['book_s'][c])}</a></div><div>{pic(c, 'camper', UI['camper_h'][c])}</div></div></section>
-<section class="band"><div class="wrap"><h2>{e(T['jobs_h'][c])}</h2><ul class="jobs">{jobs}</ul></div></section>
+<section class="band"><div class="wrap two"><div><h2>{e(T['jobs_h'][c])}</h2><ul class="jobs">{jobs}</ul></div><div class="pblock"><h2>{e(TX['bring_h'][c])}</h2><ul class="bring">{''.join(f'<li>{e(x)}</li>' for x in TX['bring'][c])}</ul><p class="note">{e(TX['bring_note'][c])}</p></div></div></section>
 {planner(c)}
 <section class="band helpband"><div class="wrap two"><div><h2>{e(T['help_h'][c])}</h2><p>{e(T['help_p'][c])}</p><a class="btn btn-main" href="{KFZ}{'' if c == 'de' else c + '/'}" rel="noopener">{e(T['help_btn'][c])}</a></div><div>{pic(c, 'underbody', T['help_h'][c])}</div></div></section>
 <section class="band"><div class="wrap"><h2>{e(T['rev_h'][c])}</h2><div class="revbox"><div class="big">4,9</div><div><div class="stars">★★★★★</div><p>{e(T['rev_p'][c])}</p></div><a class="btn btn-ghost" href="https://www.google.com/maps/search/?api=1&query=Hobbywerkstatt+am+Rhein+Oestrich-Winkel" rel="noopener">{e(T['rev_btn'][c])}</a></div></div></section>
@@ -354,7 +358,9 @@ def page_book(c):
 <label class="f">{e(B['name'])} *<input name="name" autocomplete="name" required></label>
 <label class="f">{e(B['phone'])} *<input name="phone" type="tel" autocomplete="tel" inputmode="tel" required></label>
 <label class="f">{e(B['car'])} *<input name="car" required></label>
-<label class="f">{e(B['job'])}<input name="job"></label></div>
+<label class="f">{e(B['job'])}<input name="job"></label>
+<label class="f">{e(TX['bk_email'][c])}<input name="email" type="email" autocomplete="email" inputmode="email"></label></div>
+<label class="agree"><input type="checkbox" name="rv"> <span>{e(TX['bk_rv'][c])}</span></label>
 <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
 <label class="agree"><input type="checkbox" name="agree" required> <span>{B['agree'] if c != 'de' else B['agree']}</span></label></fieldset>
 <div class="bksum"><div class="info" id="sum">–</div><button class="btn btn-main" type="submit" id="send">{e(B['send'])}</button></div><div class="bkmsg" id="msg" role="alert"></div>
@@ -382,7 +388,7 @@ def legal(kind):
         b = re.search(r"<main[^>]*>(.*)</main>", kfz_ds, re.S).group(1)
         b = re.sub(r'<section class="band"><div class="wrap legal-text[^"]*">|</div></section>', "", b)
         b = b.replace("KFZ-Technik Kravchuk – KFZ Werkstatt am Rhein", "KFZ-Technik Kravchuk – Hobbywerkstatt am Rhein / KFZ Werkstatt am Rhein")
-        b = re.sub(r"<h2>4\. Terminanfrage.*?(?=<h2>5\.)", """<h2>4. Online-Buchung einer Hebebühne</h2><p>Wenn Sie über unser Buchungsformular eine Hebebühne oder einen Arbeitsplatz reservieren, verarbeiten wir Ihren Namen, Ihre Telefonnummer, Ihr Fahrzeug, Ihre Angaben zur geplanten Arbeit sowie Datum und Uhrzeit der Buchung. Die Daten werden über Google Apps Script direkt in den Google-Kalender unserer Werkstatt eingetragen (Google Ireland Ltd., Gordon House, Barrow Street, Dublin 4, Irland) und dienen der Durchführung der Reservierung und des Nutzungsvertrags (Art. 6 Abs. 1 lit. b DSGVO). Wir löschen die Buchungsdaten spätestens 12 Monate nach dem Termin, soweit keine gesetzlichen Aufbewahrungspflichten bestehen. Klicken Sie auf einen WhatsApp-Link, wird WhatsApp (WhatsApp Ireland Ltd., Merrion Road, Dublin 4, Irland) geöffnet; Ihre Nachricht wird erst gesendet, wenn Sie dort selbst auf „Senden" tippen.</p>
+        b = re.sub(r"<h2>4\. Terminanfrage.*?(?=<h2>5\.)", """<h2>4. Online-Buchung einer Hebebühne</h2><p>Wenn Sie über unser Buchungsformular eine Hebebühne oder einen Arbeitsplatz reservieren, verarbeiten wir Ihren Namen, Ihre Telefonnummer, Ihr Fahrzeug, Ihre Angaben zur geplanten Arbeit, gewählte Extras sowie Datum und Uhrzeit der Buchung und – wenn Sie sie angeben – Ihre E-Mail-Adresse. An die E-Mail-Adresse senden wir die Buchungsbestätigung und eine Erinnerung etwa einen Tag vor dem Termin (Art. 6 Abs. 1 lit. b DSGVO). Nur wenn Sie im Formular ausdrücklich zustimmen, bitten wir Sie nach dem Termin einmalig per E-Mail um eine Bewertung bei Google (Art. 6 Abs. 1 lit. a DSGVO); diese Einwilligung können Sie jederzeit formlos widerrufen, z. B. per E-Mail an service@werkstatt-am-rhein.de. Die E-Mails werden über Google (Gmail) versendet. Die Daten werden über Google Apps Script direkt in den Google-Kalender unserer Werkstatt eingetragen (Google Ireland Ltd., Gordon House, Barrow Street, Dublin 4, Irland) und dienen der Durchführung der Reservierung und des Nutzungsvertrags (Art. 6 Abs. 1 lit. b DSGVO). Wir löschen die Buchungsdaten spätestens 12 Monate nach dem Termin, soweit keine gesetzlichen Aufbewahrungspflichten bestehen. Klicken Sie auf einen WhatsApp-Link, wird WhatsApp (WhatsApp Ireland Ltd., Merrion Road, Dublin 4, Irland) geöffnet; Ihre Nachricht wird erst gesendet, wenn Sie dort selbst auf „Senden" tippen.</p>
 <h2>4a. Videoüberwachung</h2><p>Die Werkstatthalle wird zum Schutz vor Diebstahl und Sachbeschädigung sowie zur Aufklärung von Unfällen videoüberwacht (Art. 6 Abs. 1 lit. f DSGVO). Hinweisschilder befinden sich vor Ort. Aufnahmen werden gelöscht, sobald sie für diesen Zweck nicht mehr erforderlich sind.</p>""", b, flags=re.S)
         body = b
     elif kind == "agb":

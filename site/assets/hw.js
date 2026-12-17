@@ -44,8 +44,13 @@ var lv=document.getElementById('live');
 if(lv&&C.ep){var now=new Date(),CLS=now.getDay()===6?(C.closeSat||C.close):C.close,d=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0'),dw=now.getDay(),hr=now.getHours();
  var closed=dw===0||(C.hol||[]).indexOf(d)>=0||(C.closed||[]).some(function(r){return d>=r[0]&&d<=r[1]})||hr>=CLS-1;
  function put(cls,txt){lv.className='live '+cls;lv.querySelector('span').textContent=txt;lv.hidden=false}
- if(closed){put('off',X.live_closed)}else{fetch(C.ep+'?a=avail&d='+d).then(function(r){return r.json()}).then(function(j){if(!j||!j.ok)return;var L=(dw===6?C.lifts.sat:C.lifts.wk).concat(C.lifts.big);var h0=Math.max(hr<C.open?C.open:hr,C.open);
+ if(!closed){fetch(C.ep+'?a=avail&d='+d).then(function(r){return r.json()}).then(function(j){if(!j||!j.ok)return;var L=(dw===6?C.lifts.sat:C.lifts.wk).concat(C.lifts.big);var h0=Math.max(hr<C.open?C.open:hr,C.open);
   function freeAt(h){var n=0;L.forEach(function(x){if(((j.lifts||{})[x]||[]).indexOf(h)<0)n++});return n-((j.any||{})[h]||0)}
   var nowFree=hr>=C.open?freeAt(hr):0,later=0;for(var h=h0;h<CLS;h++)if(freeAt(h)>0)later++;
-  if(hr>=C.open&&nowFree>0)put('on',X.live_now+': '+nowFree+' '+X.live_lifts);else if(later)put('on',X.live_today);else put('off',X.live_full)}).catch(function(){})}}
+  var nf=-1;for(var h2=Math.max(h0,hr+1);h2<CLS;h2++)if(freeAt(h2)>0){nf=h2;break}
+  if(hr>=C.open&&nowFree>0)put('on',X.live_now+': '+nowFree+' '+X.live_lifts);else if(nf>=0)put('on',X.next_free+': '+X.today+' '+String(nf).padStart(2,'0')+':00');else if(later)put('on',X.live_today);else nextDay()}).catch(function(){})}
+ function nextDay(){var t=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);for(var i=0;i<45;i++){var dd=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');if(t.getDay()!==0&&(C.hol||[]).indexOf(dd)<0&&!(C.closed||[]).some(function(r){return dd>=r[0]&&dd<=r[1]}))break;t.setDate(t.getDate()+1)}
+  var lab=(t-new Date(now.getFullYear(),now.getMonth(),now.getDate()))<1.5*864e5?X.tomorrow:t.toLocaleDateString(LOC,{weekday:'short',day:'numeric',month:'short'}),dw2=t.getDay(),CL2=dw2===6?(C.closeSat||C.close):C.close;
+  fetch(C.ep+'?a=avail&d='+dd).then(function(r){return r.json()}).then(function(j){var L=(dw2===6?C.lifts.sat:C.lifts.wk).concat(C.lifts.big);for(var h=C.open;h<CL2;h++){var n=0;L.forEach(function(x){if(((j.lifts||{})[x]||[]).indexOf(h)<0)n++});n-=((j.any||{})[h]||0);if(n>0){put('on',X.next_free+': '+lab+' '+String(h).padStart(2,'0')+':00');return}}}).catch(function(){})}
+ if(closed)nextDay()}
 })();

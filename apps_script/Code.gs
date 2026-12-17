@@ -101,6 +101,7 @@ function doPost(e) {
   var b; try { b = JSON.parse(e.postData.contents); } catch (x) { return json_({ ok: false, err: 'json' }); }
   if (b.website) return json_({ ok: false, err: 'spam' });
   var name = String(b.name || '').slice(0, 80).trim(), phone = String(b.phone || '').slice(0, 40).trim(), car = String(b.car || '').slice(0, 80).trim(), job = String(b.job || '').slice(0, 200).trim();
+  var email = String(b.email || '').trim().slice(0, 120); if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) email = ''; var rv = !!b.rv && !!email;
   var t = ['lift', 'big', 'floor'].indexOf(b.t) >= 0 ? b.t : null, s = parseInt(b.s, 10), h = parseInt(b.h, 10), d = parseDay_(b.d), cart = !!b.cart, lang = String(b.lang || 'de').slice(0, 2);
   if (!name || !phone || !car || !t || !d || isNaN(s) || isNaN(h) || h < 1 || h > 10) return json_({ ok: false, err: 'invalid' });
   if (closed_(d) || s < CFG.OPEN || s + h > (d.getDay() === 6 ? CFG.CLOSE_SAT : CFG.CLOSE)) return json_({ ok: false, err: 'closed' });
@@ -135,7 +136,7 @@ function doPost(e) {
     var price = place + xsum;
     if (xs.length) title += ' · +' + xs.length + ' Extras';
     var desc = '[HW] ' + (t === 'floor' ? 'floor' : 'lift=' + lift) + '\n' +
-      'Name: ' + name + '\nTelefon/WhatsApp: ' + phone + '\nAuto: ' + car + (job ? '\nArbeit: ' + job : '') +
+      'Name: ' + name + '\nTelefon/WhatsApp: ' + phone + '\nAuto: ' + car + (job ? '\nArbeit: ' + job : '') + (email ? '\nE-Mail: ' + email : '') +
       '\nWerkzeugwagen: ' + (cart ? 'ja' : 'nein') + (xs.length ? '\nExtras bereitlegen:\n  • ' + xs.join('\n  • ') : '') + '\nVoraussichtlich: ' + price.toFixed(2).replace('.', ',') + ' €' +
       '\nSprache: ' + lang + '\nBuchungsnr.: ' + code + '\nOnline gebucht über hobbywerkstatt-oestrich-winkel.de' +
       '\nWhatsApp: https://wa.me/' + phone.replace(/\D/g, '').replace(/^0/, '49');
@@ -143,7 +144,83 @@ function doPost(e) {
     try { ev.setColor(t === 'big' ? CalendarApp.EventColor.ORANGE : (t === 'floor' ? CalendarApp.EventColor.GRAY : CalendarApp.EventColor.CYAN)); } catch (x) {}
     cache.put(rk, String(cnt + 1), 600);
     var id = ev.getId(), cancelUrl = ScriptApp.getService().getUrl() + '?a=cancel&id=' + encodeURIComponent(id) + '&k=' + token_(id);
+    try { ev.setTag('hw', '1'); ev.setTag('lang', lang); ev.setTag('code', code); if (email) { ev.setTag('mail', email); ev.setTag('rv', rv ? '1' : '0'); ev.setTag('cancel', cancelUrl); } } catch (x) {}
+    if (email) { try { custMail_('confirm', email, lang, { when: Utilities.formatDate(at_(d, s), TZ, 'dd.MM.yyyy HH:mm') + '–' + pad_(s + h) + ':00', place: t === 'floor' ? null : lift, code: code, price: price, xs: xs, cancel: cancelUrl, name: name }); } catch (x) {} }
     notify_('Neue Buchung: ' + title + ' – ' + Utilities.formatDate(at_(d, s), TZ, 'EEE dd.MM. HH:mm') + '–' + pad_(s + h) + ':00', desc + '\n\nStorno-Link: ' + cancelUrl);
     return json_({ ok: true, lift: lift, code: code, cancel: cancelUrl });
   } finally { lock.releaseLock(); }
+}
+
+
+/* ===================== Automatik: Kunden-E-Mails, Erinnerung, Bewertung, Tagesplan ===================== */
+var SITE = 'https://www.hobbywerkstatt-oestrich-winkel.de/';
+var REVIEW = 'https://www.google.com/maps/search/?api=1&query=Hobbywerkstatt+am+Rhein+Oestrich-Winkel';
+var WA = 'https://wa.me/4915750782128';
+var MT = {
+  de: { hi: 'Hallo', c_s: 'Ihre Buchung in der Hobbywerkstatt am Rhein', c_p: 'vielen Dank – Ihre Hebebühne ist reserviert:', r_s: 'Erinnerung: morgen in der Hobbywerkstatt am Rhein', r_p: 'kurze Erinnerung an Ihren Termin morgen:', v_s: 'Wie war es in der Hobbywerkstatt am Rhein?', v_p: 'danke, dass Sie bei uns geschraubt haben! Wenn alles gepasst hat, freuen wir uns sehr über eine kurze Bewertung bei Google – das hilft anderen Schraubern, uns zu finden.', v_b: 'Jetzt bewerten', when: 'Termin', lift: 'Hebebühne', floor: 'Platz ohne Bühne', code: 'Buchungsnr.', price: 'Voraussichtlich', x: 'Wir legen bereit', bring: 'Bitte mitbringen: Ersatzteile, 30 € Kaution. Bezahlung bar oder per Überweisung. Altöl & Altteile entsorgen wir vor Ort.', cancel: 'Termin stornieren', route: 'Route planen', q: 'Fragen? Schreiben Sie uns auf WhatsApp:', bye: 'Bis bald in der Halle!' },
+  en: { hi: 'Hello', c_s: 'Your booking at Hobbywerkstatt am Rhein', c_p: 'thank you – your lift is reserved:', r_s: 'Reminder: tomorrow at Hobbywerkstatt am Rhein', r_p: 'a quick reminder of your slot tomorrow:', v_s: 'How was your visit to Hobbywerkstatt am Rhein?', v_p: 'thanks for working on your car with us! If everything was fine, a short Google review would mean a lot – it helps other DIYers find us.', v_b: 'Leave a review', when: 'Date', lift: 'Lift', floor: 'Bay without lift', code: 'Booking no.', price: 'Estimated', x: 'We will have ready', bring: 'Please bring: your parts and a €30 deposit. Payment in cash or by bank transfer. We dispose of used oil and old parts on site.', cancel: 'Cancel booking', route: 'Directions', q: 'Questions? Message us on WhatsApp:', bye: 'See you in the workshop!' },
+  uk: { hi: 'Вітаємо', c_s: 'Ваше бронювання в Hobbywerkstatt am Rhein', c_p: 'дякуємо – підйомник заброньовано:', r_s: 'Нагадування: завтра в Hobbywerkstatt am Rhein', r_p: 'нагадуємо про ваш час завтра:', v_s: 'Як вам у Hobbywerkstatt am Rhein?', v_p: 'дякуємо, що ремонтували авто в нас! Якщо все сподобалося, будемо дуже вдячні за короткий відгук у Google – це допомагає іншим знайти нас.', v_b: 'Залишити відгук', when: 'Час', lift: 'Підйомник', floor: 'Місце без підйомника', code: 'Номер бронювання', price: 'Орієнтовно', x: 'Підготуємо', bring: 'Візьміть із собою: запчастини та 30 € застави. Оплата готівкою або переказом. Відпрацьоване масло й старі деталі утилізуємо на місці.', cancel: 'Скасувати бронювання', route: 'Прокласти маршрут', q: 'Питання? Пишіть у WhatsApp:', bye: 'До зустрічі в майстерні!' },
+  ru: { hi: 'Здравствуйте', c_s: 'Ваше бронирование в Hobbywerkstatt am Rhein', c_p: 'спасибо – подъёмник забронирован:', r_s: 'Напоминание: завтра в Hobbywerkstatt am Rhein', r_p: 'напоминаем о вашем времени завтра:', v_s: 'Как вам в Hobbywerkstatt am Rhein?', v_p: 'спасибо, что ремонтировали авто у нас! Если всё понравилось, будем очень благодарны за короткий отзыв в Google – это помогает другим найти нас.', v_b: 'Оставить отзыв', when: 'Время', lift: 'Подъёмник', floor: 'Место без подъёмника', code: 'Номер брони', price: 'Ориентировочно', x: 'Подготовим', bring: 'Возьмите с собой: запчасти и 30 € залога. Оплата наличными или переводом. Отработанное масло и старые детали утилизируем на месте.', cancel: 'Отменить бронь', route: 'Маршрут', q: 'Вопросы? Пишите в WhatsApp:', bye: 'До встречи в мастерской!' },
+  pl: { hi: 'Dzień dobry', c_s: 'Twoja rezerwacja w Hobbywerkstatt am Rhein', c_p: 'dziękujemy – podnośnik jest zarezerwowany:', r_s: 'Przypomnienie: jutro w Hobbywerkstatt am Rhein', r_p: 'przypominamy o jutrzejszym terminie:', v_s: 'Jak było w Hobbywerkstatt am Rhein?', v_p: 'dziękujemy za wizytę! Jeśli wszystko było w porządku, będziemy wdzięczni za krótką opinię w Google – pomaga to innym nas znaleźć.', v_b: 'Wystaw opinię', when: 'Termin', lift: 'Podnośnik', floor: 'Stanowisko bez podnośnika', code: 'Nr rezerwacji', price: 'Szacunkowo', x: 'Przygotujemy', bring: 'Zabierz: części i 30 € kaucji. Płatność gotówką lub przelewem. Zużyty olej i stare części utylizujemy na miejscu.', cancel: 'Anuluj rezerwację', route: 'Trasa', q: 'Pytania? Napisz na WhatsApp:', bye: 'Do zobaczenia w warsztacie!' }
+};
+var MAPS = 'https://www.google.com/maps/dir/?api=1&destination=Rheingaustra%C3%9Fe+19,+65375+Oestrich-Winkel';
+function esc_(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function btn_(href, txt, main) { return '<a href="' + href + '" style="display:inline-block;margin:6px 8px 6px 0;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:600;' + (main ? 'background:#f8b703;color:#1b2546' : 'background:#eef2f8;color:#232f55') + '">' + esc_(txt) + '</a>'; }
+function wrap_(inner) { return '<div style="font:16px/1.5 Arial,sans-serif;color:#1b2546;max-width:560px;margin:auto"><div style="background:#232f55;color:#fff;padding:16px 20px;border-radius:12px 12px 0 0;font-weight:700;letter-spacing:.04em">HOBBYWERKSTATT <span style="color:#f8b703">AM RHEIN</span></div><div style="border:1px solid #e3e8f0;border-top:0;border-radius:0 0 12px 12px;padding:20px">' + inner + '<p style="color:#6b7590;font-size:13px;margin-top:22px">Hobbywerkstatt am Rhein · Rheingaustraße 19 · 65375 Oestrich-Winkel · <a href="' + SITE + '">' + SITE.replace('https://', '').replace(/\/$/, '') + '</a></p></div></div>'; }
+function rows_(L, o) {
+  var r = [[L.when, o.when], [o.place ? L.lift : L.floor, o.place ? String(o.place) : ''], [L.code, o.code]];
+  if (o.price) r.push([L.price, Number(o.price).toFixed(2).replace('.', ',') + ' €']);
+  if (o.xs && o.xs.length) r.push([L.x, o.xs.join('<br>')]);
+  return '<table style="border-collapse:collapse;margin:10px 0">' + r.map(function (x) { return '<tr><td style="padding:4px 14px 4px 0;color:#6b7590;vertical-align:top">' + esc_(x[0]) + '</td><td style="padding:4px 0;font-weight:600">' + (x[0] === L.x ? x[1] : esc_(x[1])) + '</td></tr>'; }).join('') + '</table>';
+}
+function custMail_(kind, to, lang, o) {
+  var L = MT[lang] || MT.de, subj, html;
+  var hi = '<p>' + esc_(L.hi) + (o.name ? ' ' + esc_(o.name) : '') + ',</p>';
+  if (kind === 'review') {
+    subj = L.v_s; html = hi + '<p>' + esc_(L.v_p) + '</p>' + btn_(REVIEW, L.v_b + ' ★★★★★', true) + '<p>' + esc_(L.bye) + '</p>';
+  } else {
+    subj = kind === 'confirm' ? L.c_s : L.r_s;
+    html = hi + '<p>' + esc_(kind === 'confirm' ? L.c_p : L.r_p) + '</p>' + rows_(L, o) + '<p style="background:#fff8e1;border-radius:10px;padding:10px 12px">' + esc_(L.bring) + '</p>' +
+      btn_(MAPS, L.route, true) + (o.cancel ? btn_(o.cancel, L.cancel, false) : '') + '<p>' + esc_(L.q) + ' <a href="' + WA + '">+49 1575 078 2128</a></p><p>' + esc_(L.bye) + '</p>';
+  }
+  MailApp.sendEmail({ to: to, subject: subj, htmlBody: wrap_(html), name: 'Hobbywerkstatt am Rhein', replyTo: 'service@werkstatt-am-rhein.de' });
+}
+function evInfo_(ev) {
+  var d = ev.getDescription() || '', xs = [], m = /Extras bereitlegen:\n([\s\S]*?)\n(?:Voraussichtlich|$)/.exec(d);
+  if (m) xs = m[1].split('\n').map(function (x) { return x.replace(/^\s*•\s*/, ''); }).filter(String);
+  var lift = /\[HW\]\s*lift=(\d)/.exec(d), name = /Name: (.*)/.exec(d), price = /Voraussichtlich: ([\d,]+)/.exec(d);
+  return { xs: xs, place: lift ? +lift[1] : null, name: name ? name[1] : '', price: price ? Number(price[1].replace(',', '.')) : 0 };
+}
+/** stündlich: Erinnerung ~24 h vorher, Bewertungsanfrage ~2–5 h nach Ende (nur mit Einwilligung) */
+function autoHourly() {
+  var now = new Date(), c = cal_();
+  c.getEvents(new Date(now.getTime() + 18 * 36e5), new Date(now.getTime() + 27 * 36e5)).forEach(function (ev) {
+    var to = ev.getTag('mail'); if (!to || ev.getTag('rem')) return;
+    var i = evInfo_(ev), s = ev.getStartTime(), e = ev.getEndTime();
+    try { custMail_('remind', to, ev.getTag('lang') || 'de', { when: Utilities.formatDate(s, TZ, 'dd.MM.yyyy HH:mm') + '–' + Utilities.formatDate(e, TZ, 'HH:mm'), place: i.place, code: ev.getTag('code'), price: i.price, xs: i.xs, cancel: ev.getTag('cancel'), name: i.name }); ev.setTag('rem', '1'); } catch (x) {}
+  });
+  c.getEvents(new Date(now.getTime() - 6 * 36e5), new Date(now.getTime() - 1 * 36e5)).forEach(function (ev) {
+    if (ev.getEndTime() > new Date(now.getTime() - 2 * 36e5)) return;
+    var to = ev.getTag('mail'); if (!to || ev.getTag('rv') !== '1' || ev.getTag('rvd')) return;
+    var h = Number(Utilities.formatDate(now, TZ, 'H')); if (h < 9 || h > 20) return;
+    try { custMail_('review', to, ev.getTag('lang') || 'de', { name: evInfo_(ev).name }); ev.setTag('rvd', '1'); } catch (x) {}
+  });
+}
+/** täglich morgens: Tagesplan an das Werkstatt-Postfach */
+function autoMorning() {
+  var t = new Date(), d = new Date(t.getFullYear(), t.getMonth(), t.getDate());
+  if (closed_(d)) return;
+  var evs = cal_().getEvents(at_(d, 0), at_(d, 24)).filter(function (ev) { return RELEVANT.test((ev.getTitle() || '') + ' ' + (ev.getDescription() || '')) && !ev.isAllDayEvent(); });
+  evs.sort(function (a, b) { return a.getStartTime() - b.getStartTime(); });
+  var rows = evs.map(function (ev) { var i = evInfo_(ev); return '<tr><td style="padding:6px 12px 6px 0;white-space:nowrap;font-weight:700">' + Utilities.formatDate(ev.getStartTime(), TZ, 'HH:mm') + '–' + Utilities.formatDate(ev.getEndTime(), TZ, 'HH:mm') + '</td><td style="padding:6px 12px 6px 0">' + esc_(ev.getTitle()) + '</td><td style="padding:6px 0;color:#b45309">' + esc_(i.xs.join(', ')) + '</td></tr>'; }).join('');
+  var tom = new Date(d.getTime() + 864e5), nt = closed_(tom) ? 0 : cal_().getEvents(at_(tom, 0), at_(tom, 24)).filter(function (ev) { return /\[HW\]/.test(ev.getDescription() || ''); }).length;
+  var html = '<h2 style="margin:0 0 8px">Tagesplan ' + Utilities.formatDate(d, TZ, 'EEEE, dd.MM.yyyy') + '</h2>' + (evs.length ? '<table style="border-collapse:collapse">' + '<tr style="color:#6b7590;font-size:13px"><td>Zeit</td><td>Buchung</td><td>Bereitlegen</td></tr>' + rows + '</table>' : '<p>Heute keine Buchungen der Hobbywerkstatt.</p>') + '<p style="color:#6b7590">Morgen: ' + nt + ' Online-Buchung(en).</p>';
+  MailApp.sendEmail({ to: CFG.NOTIFY || Session.getEffectiveUser().getEmail(), subject: 'Hobbywerkstatt – Tagesplan ' + Utilities.formatDate(d, TZ, 'dd.MM.') + ' (' + evs.length + ')', htmlBody: wrap_(html), name: 'Hobbywerkstatt Online-Buchung' });
+}
+/** einmal ausführen: richtet die automatischen Auslöser ein */
+function setupTriggers() {
+  ScriptApp.getProjectTriggers().forEach(function (tr) { if (['autoHourly', 'autoMorning'].indexOf(tr.getHandlerFunction()) >= 0) ScriptApp.deleteTrigger(tr); });
+  ScriptApp.newTrigger('autoHourly').timeBased().everyHours(1).create();
+  ScriptApp.newTrigger('autoMorning').timeBased().atHour(7).nearMinute(15).everyDays(1).inTimezone(TZ).create();
+  return 'ok ' + ScriptApp.getProjectTriggers().length + ' Auslöser';
 }
