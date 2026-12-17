@@ -7,6 +7,7 @@ import fx as FX
 import tools as TLS
 from blog import POSTS
 from blog_i18n import POSTS_L
+from cities_i18n import CITIES_L
 from cities import CITIES
 from ui2 import TX, GS
 
@@ -208,7 +209,7 @@ def footer(c):
     lg = UI["legal"][c]
     return f"""<footer class="band"><div class="wrap"><div><h3>Hobbywerkstatt am Rhein</h3><p>Rheingaustraße 19<br>65375 Oestrich-Winkel<br><a href="{wal(c)}">{PHONE_H}</a><br><a href="mailto:{MAIL}">{MAIL}</a></p></div>
 <div><h3>{e(T['tag'][c])}</h3><ul><li><a href="preise.html">{e(T['nav'][c][0])}</a></li><li><a href="buchen.html">{e(T['book'][c])}</a></li><li><a href="regeln.html">{e(T['nav'][c][3])}</a></li><li><a href="gutschein.html">🎁 {e(GS['nav'][c])}</a></li><li><a href="{KFZ}{'' if c == 'de' else c + '/'}" rel="noopener">{e(UI['kfz_link'][c])}</a></li></ul></div>
-<div><h3>{e(UI['hours'][c])}</h3><p>{e(UI['hours_v'][c])}</p><h3 style="margin-top:14px">{PL[c][1] if c in PL else "Ratgeber"}</h3><ul>{BLOG_LINK.get(c, '')}{FOOT_LINKS}</ul></div></div>
+<div><h3>{e(UI['hours'][c])}</h3><p>{e(UI['hours_v'][c])}</p><h3 style="margin-top:14px">{PL[c][1] if c in PL else "Ratgeber"}</h3><ul>{BLOG_LINK.get(c, '')}{''.join(f'<li><a href="/{c}/{x["slug"]}">{e(x["h1"].split(" – ")[0])}</a></li>' for x in CITIES_L.get(c, []))}{FOOT_LINKS}</ul></div></div>
 <div class="wrap legal" style="margin-top:22px"><span>© 2026 Hobbywerkstatt am Rhein · Nazarii Kravchuk</span> <span><a href="{up(c)}impressum.html">{lg[0]}</a> · <a href="{up(c)}datenschutz.html">{lg[1]}</a> · <a href="{up(c)}agb.html">{lg[2]}</a> · <a href="{up(c)}widerrufsrecht.html">{lg[3]}</a></span></div></footer>
 <a class="wa-float" href="{wal(c)}" aria-label="WhatsApp"><svg viewBox="0 0 32 32" width="30" height="30"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm5.8 15.7c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.7 3.7 0 0 0-1.1 2.7 6.4 6.4 0 0 0 1.4 3.4 14.5 14.5 0 0 0 5.6 4.9c2 .9 2.8 1 3.8.8a3.2 3.2 0 0 0 2.1-1.5 2.6 2.6 0 0 0 .2-1.5c-.1-.2-.3-.3-.6-.4z"/></svg></a>
 <nav class="mbar" aria-label="Quick actions"><a href="buchen.html">📅 {e(T['book_s'][c])}</a><a href="{wal(c)}" class="wa">WhatsApp</a><a href="tel:{PHONE_T}">📞 {PHONE_H[-8:]}</a></nav>
@@ -298,19 +299,32 @@ def page_blog_index(c="de"):
     return head(c, path, lb[7], lb[8], alt=False, base="/" + pre(c), extra=[bcrumb([(lb[0], root), (lb[1], root + "blog/")])], hl=hl) + topbar(c, path, home=True) + f"""<main><section class="phead slim"><div class="wrap"><div class="crumb"><a href="index.html">{e(lb[0])}</a> › {e(lb[1])}</div><h1>{e(lb[9])}</h1><p>{e(lb[10])}</p></div></section>
 <section class="band"><div class="wrap"><div class="pcards">{cards}</div></div></section>{contact(c)}</main>""" + footer(c)
 
-def page_city(ct):
-    c = "de"; path = ct["slug"]
+CL_ = {
+ "de": ("Startseite", "Hebebühne online buchen", "Route planen", "Anfahrt aus {}", "Warum Schrauber aus {} zu uns kommen", "Preise", "Alle Werkzeug- und Extra-Preise", "Häufige Fragen aus {}", "Anleitungen"),
+ "uk": ("Головна", "Забронювати підйомник онлайн", "Прокласти маршрут", "Як доїхати з {}", "Чому до нас їдуть з {}", "Ціни", "Усі ціни на інструмент і послуги", "Часті питання", "Поради"),
+ "ru": ("Главная", "Забронировать подъёмник онлайн", "Проложить маршрут", "Как доехать из {}", "Почему к нам едут из {}", "Цены", "Все цены на инструмент и услуги", "Частые вопросы", "Советы"),
+}
+def city_hl(de_slug):
+    hl = [("de", BASE + de_slug)]
+    for l in ("uk", "ru"):
+        for x in CITIES_L[l]:
+            if x["de_slug"] == de_slug: hl.append((l, BASE + l + "/" + x["slug"]))
+    return hl if len(hl) > 1 else None
+
+def page_city(ct, c="de"):
+    lb = CL_[c]; path = ct["slug"]; root = BASE + pre(c)
     faq = "".join(f"<details><summary>{e(q)}</summary><p>{e(a)}</p></details>" for q, a in ct["faq"])
     fld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in ct["faq"]]}
-    bc = bcrumb([("Startseite", BASE), (ct["h1"].split(" – ")[0], BASE + path)])
+    bc = bcrumb([(lb[0], root), (ct["h1"].split(" – ")[0], root + path)])
     route = "".join(f"<li>{e(x)}</li>" for x in ct["route"]); why = "".join(f"<li>{e(x)}</li>" for x in ct["why"])
-    return head(c, path, ct["title"], ct["desc"], alt=False, extra=[fld, bc]) + topbar(c, path, home=True) + f"""<main>
+    posts = post_list(c)[:6]
+    return head(c, path, ct["title"], ct["desc"], alt=False, base=("/" + pre(c)) if c != "de" else False, extra=[fld, bc], hl=city_hl(ct.get("de_slug", ct["slug"]))) + topbar(c, path, home=True) + f"""<main>
 <section class="hero"><div class="wrap"><div><a class="live" id="live" href="buchen.html" hidden><span></span></a><h1>{e(ct['h1'])}</h1><p class="lead">{e(ct['lead'])}</p>
-<div class="cta"><a class="btn btn-main" href="buchen.html">Hebebühne online buchen</a><a class="btn btn-ghost" href="{MAPS}" rel="noopener">Route planen</a></div></div>{pic(c, ct['photo'], ct['h1'], big=True)}</div></section>
-<section class="band"><div class="wrap two"><div class="pblock"><h2>Anfahrt aus {e(ct['city'])}</h2><ul>{route}</ul></div><div class="pblock"><h2>Warum Schrauber aus {e(ct['city'])} zu uns kommen</h2><ul>{why}</ul></div></div></section>
-<section class="band soft"><div class="wrap"><h2>Preise</h2>{pcards(c)}<p style="margin-top:14px"><a href="werkzeug.html"><b>Alle Werkzeug- und Extra-Preise →</b></a></p></div></section>
+<div class="cta"><a class="btn btn-main" href="buchen.html">{e(lb[1])}</a><a class="btn btn-ghost" href="{MAPS}" rel="noopener">{e(lb[2])}</a></div></div>{pic(c, ct['photo'], ct['h1'], big=True)}</div></section>
+<section class="band"><div class="wrap two"><div class="pblock"><h2>{e(lb[3].format(ct['city']))}</h2><ul>{route}</ul></div><div class="pblock"><h2>{e(lb[4].format(ct['city']))}</h2><ul>{why}</ul></div></div></section>
+<section class="band soft"><div class="wrap"><h2>{e(lb[5])}</h2>{pcards(c)}<p style="margin-top:14px"><a href="werkzeug.html"><b>{e(lb[6])}</b></a></p></div></section>
 {planner(c)}
-<section class="band"><div class="wrap"><h2>Häufige Fragen aus {e(ct['city'])}</h2>{faq}<h2 style="margin-top:26px">Anleitungen</h2><ul>{''.join(f'<li><a href="blog/{x["slug"]}/">{e(x["h1"])}</a></li>' for x in POSTS[:6])}</ul></div></section>
+<section class="band"><div class="wrap"><h2>{e(lb[7].format(ct['city']))}</h2>{faq}<h2 style="margin-top:26px">{e(lb[8])}</h2><ul>{''.join(f'<li><a href="blog/{x["slug"]}/">{e(x["h1"])}</a></li>' for x in posts)}</ul></div></section>
 {contact(c)}</main>""" + hwcfg(c) + footer(c)
 
 def pcards(c):
@@ -542,11 +556,14 @@ for l in ("uk", "ru"):
     write(f"{l}/blog/index.html", page_blog_index(l)); n += 1
 for ct in CITIES:
     write(ct["slug"] + ".html", page_city(ct)); n += 1
+for l in ("uk", "ru"):
+    for ct in CITIES_L[l]:
+        write(l + "/" + ct["slug"] + ".html", page_city(ct, l)); n += 1
 for k in ("impressum", "datenschutz", "agb", "widerrufsrecht"):
     write(k + ".html", legal(k)); n += 1
     for c in LANGS[1:]:
         write(c + "/" + k + ".html", f'<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=../{k}.html"><link rel="canonical" href="{BASE}{k}">'); n += 1
-sm = "".join(f"<url><loc>{url(c, p)}</loc></url>" for c in LANGS for p in ("index.html", "preise.html", "werkzeug.html", "buchen.html", "regeln.html", "gutschein.html")) + "".join(f"<url><loc>{BASE}{k}</loc></url>" for k in ("impressum", "datenschutz", "agb", "widerrufsrecht")) + f"<url><loc>{BASE}blog/</loc></url>" + "".join(f"<url><loc>{BASE}blog/{x['slug']}/</loc><lastmod>{x['date']}</lastmod></url>" for x in POSTS) + "".join(f"<url><loc>{BASE}{x['slug']}</loc></url>" for x in CITIES) + "".join(f"<url><loc>{BASE}{l}/blog/</loc></url>" + "".join(f"<url><loc>{BASE}{l}/blog/{x['slug']}/</loc><lastmod>{x['date']}</lastmod></url>" for x in POSTS_L[l]) for l in ("uk", "ru"))
+sm = "".join(f"<url><loc>{url(c, p)}</loc></url>" for c in LANGS for p in ("index.html", "preise.html", "werkzeug.html", "buchen.html", "regeln.html", "gutschein.html")) + "".join(f"<url><loc>{BASE}{k}</loc></url>" for k in ("impressum", "datenschutz", "agb", "widerrufsrecht")) + f"<url><loc>{BASE}blog/</loc></url>" + "".join(f"<url><loc>{BASE}blog/{x['slug']}/</loc><lastmod>{x['date']}</lastmod></url>" for x in POSTS) + "".join(f"<url><loc>{BASE}{x['slug']}</loc></url>" for x in CITIES) + "".join(f"<url><loc>{BASE}{l}/{x['slug']}</loc></url>" for l in ("uk", "ru") for x in CITIES_L[l]) + "".join(f"<url><loc>{BASE}{l}/blog/</loc></url>" + "".join(f"<url><loc>{BASE}{l}/blog/{x['slug']}/</loc><lastmod>{x['date']}</lastmod></url>" for x in POSTS_L[l]) for l in ("uk", "ru"))
 write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>')
 _rl = []
 for a, b, c in REDIRECTS:
