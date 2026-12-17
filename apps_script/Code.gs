@@ -95,6 +95,8 @@ function notify_(subject, body) {
   try { MailApp.sendEmail(CFG.NOTIFY || Session.getEffectiveUser().getEmail(), subject, body); } catch (e) {}
 }
 
+var TOOLS = {"p_oel": ["Paket Ölwechsel", 12, "use"], "p_brems": ["Paket Bremsen", 20, "use"], "p_fahrw": ["Paket Fahrwerk", 12, "use"], "p_fahrwp": ["Paket Fahrwerk Premium", 25, "use"], "p_zr": ["Paket Zahnriemen", 15, "use"], "p_kupp": ["Paket Kupplung & Getriebe", 12, "use"], "p_motor": ["Paket Motorausbau", 20, "use"], "motorbr": ["Motorbrücke", 10, "use"], "motorkran": ["Motorkran", 10, "use"], "getrh": ["Getriebeheber", 5, "use"], "wagenh": ["Rangierwagenheber", 5, "use"], "federsp": ["Federspanner", 10, "use"], "federspp": ["Federspanner Premium", 25, "use"], "lagerab": ["Lagerabzieher", 10, "use"], "abzkl": ["Abzieher klein", 5, "use"], "entl": ["Bremsen-Entlüftungsgerät", 10, "use"], "entlfl": ["Entlüftungsgerät inkl. bis 1 l Bremsflüssigkeit", 18.5, "use"], "boerdel": ["Bördelgerät für Bremsleitungen", 10, "use"], "kolben": ["Bremskolben-Rücksteller", 5, "use"], "bohr": ["Bohrmaschine", 5, "use"], "flex": ["Flex mit Scheibe", 5, "use"], "booster": ["Starthilfe-Booster", 5, "use"], "lampe": ["Handlampe", 1, "use"], "handsch": ["Arbeitshandschuhe", 1.5, "once"], "diag": ["Diagnose-Tablet zum Selbstauslesen", 15, "use"], "reifenm": ["Reifenmontier- und Wuchtmaschine", 20, "h"], "posit": ["Fahrzeug auf der Hebebühne positionieren", 10, "once"], "berat": ["Kurze Beratung (bis 15 Min.)", 25, "once"], "altoel": ["Altöl bis 10 l (jeder weitere Liter 0,50 €)", 5, "once"], "oelf": ["Ölfilter", 1, "once"], "bremsfl": ["Bremsflüssigkeit", 5, "once"], "kuehl": ["Kühlmittel", 5, "once"], "reifen": ["Altreifen", 5, "wheel"], "rest": ["Restmüll (5–10 €)", 0, "once"], "metall": ["Metall und Karton", 0, "once"], "park_out": ["Stellplatz draußen", 5, "day"], "park_in": ["Stellplatz in der Halle", 10, "day"]};
+
 function doPost(e) {
   var b; try { b = JSON.parse(e.postData.contents); } catch (x) { return json_({ ok: false, err: 'json' }); }
   if (b.website) return json_({ ok: false, err: 'spam' });
@@ -126,10 +128,15 @@ function doPost(e) {
     }
     var code = Utilities.formatDate(now, TZ, 'ddHHmm') + Math.floor(Math.random() * 90 + 10);
     var title = (t === 'floor' ? '🔧 Platz ohne Bühne' : '🔧 Bühne ' + lift) + (cart ? ' + Werkzeugwagen' : '') + ' · ' + name;
-    var price = Number(b.price) || 0;
+    var rate = t === 'floor' ? (cart ? 13 : 10) : (cart ? 17.5 : 14.5);
+    var place = (t !== 'floor' && cart && h >= 8) ? 125 + (h - 8) * 17.5 : rate * h;
+    var xs = [], xsum = 0, xin = Array.isArray(b.x) ? b.x.slice(0, 40) : [];
+    xin.forEach(function (id) { var tl = TOOLS[id]; if (!tl) return; var q = tl[2] === 'wheel' ? 4 : (tl[2] === 'h' ? h : 1); xsum += tl[1] * q; xs.push((q > 1 ? q + '× ' : '') + tl[0] + (tl[1] ? ' (' + (tl[1] * q).toFixed(2).replace('.', ',') + ' €)' : '')); });
+    var price = place + xsum;
+    if (xs.length) title += ' · +' + xs.length + ' Extras';
     var desc = '[HW] ' + (t === 'floor' ? 'floor' : 'lift=' + lift) + '\n' +
       'Name: ' + name + '\nTelefon/WhatsApp: ' + phone + '\nAuto: ' + car + (job ? '\nArbeit: ' + job : '') +
-      '\nWerkzeugwagen: ' + (cart ? 'ja' : 'nein') + '\nVoraussichtlich: ' + price.toFixed(2).replace('.', ',') + ' €' +
+      '\nWerkzeugwagen: ' + (cart ? 'ja' : 'nein') + (xs.length ? '\nExtras bereitlegen:\n  • ' + xs.join('\n  • ') : '') + '\nVoraussichtlich: ' + price.toFixed(2).replace('.', ',') + ' €' +
       '\nSprache: ' + lang + '\nBuchungsnr.: ' + code + '\nOnline gebucht über hobbywerkstatt-oestrich-winkel.de' +
       '\nWhatsApp: https://wa.me/' + phone.replace(/\D/g, '').replace(/^0/, '49');
     var ev = cal_().createEvent(title, at_(d, s), at_(d, s + h), { description: desc, location: 'Rheingaustraße 19, 65375 Oestrich-Winkel' });

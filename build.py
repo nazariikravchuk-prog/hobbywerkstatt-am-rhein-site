@@ -3,6 +3,8 @@ import os, re, json, hashlib, html as H
 from urllib.parse import quote
 from content import *
 import fx as FX
+import tools as TLS
+from ui2 import TX
 
 BASE = "https://hobbywerkstatt-oestrich-winkel.de/"
 OUT = "site"
@@ -63,9 +65,38 @@ HOBBY_CSS = """
 .okbox{background:var(--card);border:2px solid #16a34a;border-radius:18px;padding:26px;max-width:640px}.okbox h2{color:#16a34a}.okbox dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:14px 0}.okbox dt{color:var(--mute)}.okbox dd{margin:0;font-weight:600}
 .okbox .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
 @media(max-width:760px){.bksum{bottom:76px}}
+/* catalog */
+.catbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 6px}.catbar button,.pjobs button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:30px;padding:8px 14px;font:600 15px "Barlow",sans-serif;cursor:pointer}
+.catbar button[aria-pressed=true],.pjobs button[aria-pressed=true]{border-color:var(--accent);background:rgba(248,183,3,.16)}
+.catq{flex:1 1 220px;max-width:340px;border:1px solid var(--line);border-radius:30px;padding:10px 16px;font:inherit;background:var(--card);color:var(--ink)}
+.catsec{margin-top:26px}.catsec h2{font-size:26px;margin-bottom:10px}.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tc{display:flex;flex-direction:column;gap:6px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:16px 16px 14px;transition:border-color .15s}
+.tc.on{border-color:var(--accent);background:linear-gradient(150deg,rgba(248,183,3,.10),transparent 70%),var(--card)}
+.tc h3{font-size:18px;margin:0;line-height:1.25}.tc .tp{font:700 28px/1 "Barlow Condensed",sans-serif}.tc .tu{color:var(--mute);font-size:13px}.tc button{margin-top:auto;align-self:flex-start;border:0;border-radius:30px;padding:7px 14px;font:600 14px "Barlow",sans-serif;cursor:pointer;background:rgba(2,159,226,.12);color:var(--blue2)}
+.tc.on button{background:var(--accent);color:#1b2546}
+.catfoot{position:sticky;bottom:12px;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:#1b2546;color:#fff;border-radius:16px;padding:12px 16px;margin-top:22px;box-shadow:0 18px 40px -20px rgba(0,0,0,.6)}
+.catfoot:has(#catgo[hidden]){display:none}@media(max-width:760px){.catfoot{bottom:76px}}
+/* planner */
+.plan{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:18px}.pjobs{display:flex;flex-wrap:wrap;gap:8px}
+.pout{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}.prow{display:flex;align-items:center;gap:12px;justify-content:space-between;padding:8px 0;border-bottom:1px dashed var(--line);flex-wrap:wrap}.prow>span{color:var(--mute);min-width:120px}.prow.col{display:block}
+.pctl{display:flex;gap:12px;align-items:center;flex:1;flex-wrap:wrap}.pctl select{border:1px solid var(--line);border-radius:10px;padding:8px;font:inherit;background:var(--bg);color:var(--ink)}.pcart{display:flex;gap:6px;align-items:center}
+.pstep button{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-size:20px;cursor:pointer}.pstep strong{min-width:70px;text-align:center;font-size:18px}
+.pxl{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}.pxl li{display:flex;justify-content:space-between;gap:10px}.pxl input{accent-color:#f8b703}
+.ptot{display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px;font-size:18px}.ptot b{font:700 36px/1 "Barlow Condensed",sans-serif;color:var(--accent)}
+.plan .btn{margin-top:10px}
+/* booking extras */
+.xg h4{margin:14px 0 8px;font-size:15px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}.xchips{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.xc{display:flex;align-items:center;gap:10px;border:2px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;background:var(--card)}.xc input{width:20px;height:20px;accent-color:#f8b703;flex:0 0 auto}.xc span{flex:1;font-size:15px;line-height:1.25}.xc b{white-space:nowrap;font-size:15px}.xc b small{font-weight:500;color:var(--mute)}
+.xc:has(input:checked){border-color:var(--accent);background:rgba(248,183,3,.10)}.linkbtn{background:none;border:0;color:var(--blue2);font:600 15px "Barlow",sans-serif;cursor:pointer;padding:10px 0;text-decoration:underline}
+/* live */
+.live{display:inline-flex;align-items:center;gap:10px;border-radius:30px;padding:8px 16px;font-weight:600;margin-bottom:16px;background:rgba(22,163,74,.14);color:#15803d;text-decoration:none}.live::before{content:"";width:10px;height:10px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 0 rgba(22,163,74,.6);animation:lvp 1.8s infinite}
+.live.off{background:rgba(148,163,184,.18);color:var(--mute)}.live.off::before{background:#94a3b8;animation:none}@keyframes lvp{0%{box-shadow:0 0 0 0 rgba(22,163,74,.55)}70%{box-shadow:0 0 0 10px rgba(22,163,74,0)}100%{box-shadow:0 0 0 0 rgba(22,163,74,0)}}
+@media (prefers-color-scheme:dark){.live{color:#4ade80}}
 """
 CSS = _mincss(open("site/assets/style.css", encoding="utf-8").read() + FX.FX_CSS + HOBBY_CSS) + "picture{display:contents}source{display:none}"
 CSS_H = hashlib.md5(CSS.encode()).hexdigest()[:10]
+HW_H = hashlib.md5(open("site/assets/hw.js","rb").read()).hexdigest()[:8]
+BK_H = hashlib.md5(open("site/assets/book.js","rb").read()).hexdigest()[:8]
 os.makedirs(OUT + "/assets/css", exist_ok=True)
 for f in os.listdir(OUT + "/assets/css"):
     if f != f"s.{CSS_H}.css": os.remove(OUT + "/assets/css/" + f)
@@ -95,7 +126,7 @@ def head(c, page, title, desc):
 
 def topbar(c, page):
     n = T["nav"][c]
-    links = [("preise.html", n[0]), ("index.html#buehnen", n[1]), ("preise.html#werkzeug", n[2]), ("regeln.html", n[3]), ("#kontakt", n[4])]
+    links = [("preise.html", n[0]), ("index.html#buehnen", n[1]), ("werkzeug.html", TX["nav_tools"][c]), ("regeln.html", n[3]), ("#kontakt", n[4])]
     nav = "".join(f'<a href="{h}" class="{"hide-s" if i in (1, 2) else ""}">{e(t)}</a>' for i, (h, t) in enumerate(links))
     lang = "".join(f'<a href="{up(c)}{pre(l)}{page}"{" aria-current=\"true\"" if l == c else ""} hreflang="{HTML_LANG[l]}">{LNAME[l]}</a>' for l in LANGS)
     return f"""<div class="notice">{e(UI['vacation'][c])}</div>
@@ -133,6 +164,46 @@ def lifts(c):
         cards += f'<div class="lift{" big" if i == 2 else ""}"><span class="when">{e(when)}</span><div class="num">{nums[i]}</div><h3>{e(h)}</h3><div class="spec">{e(spec)}</div><p>{e(p)}</p></div>'
     return cards
 
+def hwcfg(c):
+    cfg = {"lang": c, "up": up(c), "ep": ENDPOINT, "X": {k: v[c] for k, v in TX.items()}, "TL": TLS.as_js(c),
+           "hol": HOLIDAYS, "closed": CLOSED_RANGES, "lifts": {"wk": [1, 2, 3], "sat": [1, 2, 3, 5], "big": [7]}, "open": 9, "close": 19}
+    return f'<script>window.HWCFG={json.dumps(cfg, ensure_ascii=False)};</script><script src="/assets/hw.js?v={HW_H}" defer></script>'
+
+def planner(c):
+    return f"""<section class="band soft" id="planer"><div class="wrap"><h2>{e(TX['plan_h'][c])}</h2><p>{e(TX['plan_p'][c])}</p>
+<div class="plan" id="plan"><div class="pjobs"></div><div class="pout" hidden></div></div></div></section>"""
+
+def tprice(t, c):
+    p, u = t[2], t[3]
+    if p is None: return TX["on_req"][c], ""
+    if p == 0: return TX["free"][c], ""
+    v = (f"{p:.2f}".replace(".", ",") if c in ("de", "uk", "ru", "pl") else f"{p:.2f}") + " €"
+    if v.endswith(",00 €") or v.endswith(".00 €"): v = v[:-5] + " €"
+    return v, TLS.UNITS[u][TLS.L.index(c)]
+
+def page_tools(c):
+    i = TLS.L.index(c)
+    bar = f'<button type="button" data-f="all" aria-pressed="true">{e(TX["all"][c])}</button>' + "".join(f'<button type="button" data-f="{k}">{e(v[i])}</button>' for k, v in TLS.CATS.items())
+    secs = ""
+    for k, v in TLS.CATS.items():
+        cards = ""
+        for t in TLS.TOOLS:
+            if t[1] != k: continue
+            pv, pu = tprice(t, c)
+            cards += f'<div class="tc" data-id="{t[0]}" data-cat="{k}" data-s="{e((t[4][i] + " " + t[4][0]).lower())}"><h3>{e(t[4][i])}</h3><div><span class="tp">{e(pv)}</span> <span class="tu">{e(pu)}</span></div><button type="button" aria-pressed="false">+ {e(TX["add"][c])}</button></div>'
+        note = f'<p class="note">{e(TX["pkg_note"][c])}</p>' if k == "pkg" else ""
+        secs += f'<section class="catsec" id="{k}"><h2>{e(v[i])}</h2>{note}<div class="tgrid">{cards}</div></section>'
+    offers = [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": t[4][i]}, "price": t[2], "priceCurrency": "EUR"} for t in TLS.TOOLS if t[2]]
+    ld = json.dumps({"@context": "https://schema.org", "@type": "OfferCatalog", "name": TX["tools_h"][c], "itemListElement": offers}, ensure_ascii=False)
+    terms = "".join(f"<li>{e(x)}</li>" for x in TX["terms"][c])
+    return head(c, "werkzeug.html", TX["tools_title"][c], TX["tools_desc"][c]) + topbar(c, "werkzeug.html") + f"""<main>
+<section class="phead slim"><div class="wrap"><div class="crumb"><a href="index.html">{e(UI['home'][c])}</a> › {e(TX['nav_tools'][c])}</div><h1>{e(TX['tools_h'][c])}</h1><p>{e(TX['tools_lead'][c])}</p></div></section>
+<section class="band"><div class="wrap"><div class="catbar" id="catbar"><input class="catq" id="catq" type="search" placeholder="{e(TX['search'][c])}" aria-label="{e(TX['search'][c])}">{bar}</div>
+<div id="cat">{secs}</div><div class="catfoot"><span id="catsum"></span><a class="btn btn-main" id="catgo" href="buchen.html" hidden>{e(TX['book_with'][c])}</a></div>
+<div class="pblock" style="margin-top:28px"><h2>{e(TX['terms_h'][c])}</h2><ul>{terms}</ul></div></div></section>
+{planner(c)}
+{contact(c)}<script type="application/ld+json">{ld}</script></main>""" + hwcfg(c) + footer(c)
+
 def page_index(c):
     m = META["index"][c]
     stats = "".join(f'<div><b>{e(a)}</b><span>{e(b)}</span></div>' for a, b in T["stats"][c])
@@ -141,7 +212,7 @@ def page_index(c):
     jobs = "".join(f"<li>{e(j)}</li>" for j in T["jobs"][c])
     faqld = json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in T["faq"][c]]}, ensure_ascii=False)
     return head(c, "index.html", *m) + topbar(c, "index.html") + f"""<main>
-<section class="hero"><div class="wrap"><div><h1>{T['h1'][c]}</h1><p class="lead">{e(T['lead'][c])}</p>
+<section class="hero"><div class="wrap"><div><a class="live" id="live" href="buchen.html" hidden><span></span></a><h1>{T['h1'][c]}</h1><p class="lead">{e(T['lead'][c])}</p>
 <div class="cta"><a class="btn btn-main" href="buchen.html">{e(T['book'][c])}</a><a class="btn btn-ghost" href="{wal(c)}">{e(T['wa'][c])}</a></div>
 <ul class="facts">{"".join("<li>" + e(f) + "</li>" for f in T['facts'][c])}</ul></div>{pic(c, 'about', T['tag'][c], big=True)}</div></section>
 <section class="stats band"><div class="wrap">{stats}</div></section>
@@ -150,11 +221,12 @@ def page_index(c):
 <section class="band"><div class="wrap"><h2>{e(T['p_h1'][c])}</h2><p>{e(T['p_lead'][c])}</p>{pcards(c)}<p style="margin-top:16px"><a href="preise.html">{e(UI['all_prices'][c])} →</a></p></div></section>
 <section class="band soft"><div class="wrap two"><div><h2>{e(UI['camper_h'][c])}</h2><p>{e(UI['camper_p'][c])}</p><a class="btn btn-main" href="buchen.html#t=big">{e(T['book_s'][c])}</a></div><div>{pic(c, 'camper', UI['camper_h'][c])}</div></div></section>
 <section class="band"><div class="wrap"><h2>{e(T['jobs_h'][c])}</h2><ul class="jobs">{jobs}</ul></div></section>
+{planner(c)}
 <section class="band helpband"><div class="wrap two"><div><h2>{e(T['help_h'][c])}</h2><p>{e(T['help_p'][c])}</p><a class="btn btn-main" href="{KFZ}{'' if c == 'de' else c + '/'}" rel="noopener">{e(T['help_btn'][c])}</a></div><div>{pic(c, 'underbody', T['help_h'][c])}</div></div></section>
 <section class="band"><div class="wrap"><h2>{e(T['rev_h'][c])}</h2><div class="revbox"><div class="big">4,9</div><div><div class="stars">★★★★★</div><p>{e(T['rev_p'][c])}</p></div><a class="btn btn-ghost" href="https://www.google.com/maps/search/?api=1&query=Hobbywerkstatt+am+Rhein+Oestrich-Winkel" rel="noopener">{e(T['rev_btn'][c])}</a></div></div></section>
 <section class="band soft"><div class="wrap"><h2>{e(T['faq_h'][c])}</h2>{faq}</div></section>
 <section class="band ctaband"><div class="wrap"><h2>{e(T['cta_h'][c])}</h2><p>{e(T['cta_p'][c])}</p><a class="btn btn-main" href="buchen.html">{e(T['book'][c])}</a></div></section>
-{contact(c)}<script type="application/ld+json">{faqld}</script></main>""" + footer(c)
+{contact(c)}<script type="application/ld+json">{faqld}</script></main>""" + hwcfg(c) + footer(c)
 
 def page_prices(c):
     m = META["preise"][c]
@@ -165,8 +237,9 @@ def page_prices(c):
     return head(c, "preise.html", *m) + topbar(c, "preise.html") + f"""<main>
 <section class="phead slim"><div class="wrap"><div class="crumb"><a href="index.html">{e(UI['home'][c])}</a> › {e(T['p_h1'][c])}</div><h1>{e(T['p_h1'][c])}</h1><p>{e(T['p_lead'][c])}</p></div></section>
 <section class="band"><div class="wrap">{pcards(c)}</div></section>
-<section class="band soft"><div class="wrap"><h2>{e(UI['tools_h'][c])}</h2><p>{e(UI['tools_p'][c])}</p><div class="pgrid">{blocks}</div></div></section>
-{contact(c)}</main>""" + footer(c)
+<section class="band soft"><div class="wrap"><h2>{e(UI['tools_h'][c])}</h2><p>{e(UI['tools_p'][c])} <a href="werkzeug.html"><b>{e(TX['tools_h'][c])} →</b></a></p><div class="pgrid">{blocks}</div></div></section>
+{planner(c)}
+{contact(c)}</main>""" + hwcfg(c) + footer(c)
 
 def page_rules(c):
     m = META["regeln"][c]; h, p, groups = RULES[c]
@@ -182,7 +255,8 @@ CLOSED_RANGES = [["2026-12-23", "2027-01-10"]]
 def page_book(c):
     m = META["buchen"][c]; B = BK[c]
     cfg = {"ep": ENDPOINT, "wa": WA, "lang": c, "B": B, "wd": WD[c], "hol": HOLIDAYS, "closed": CLOSED_RANGES,
-           "lifts": {"wk": [1, 2, 3], "sat": [1, 2, 3, 5], "big": [7]}, "floorCap": 7, "open": 9, "close": 19, "days": 42}
+           "lifts": {"wk": [1, 2, 3], "sat": [1, 2, 3, 5], "big": [7]}, "floorCap": 7, "open": 9, "close": 19, "days": 42,
+           "TL": TLS.as_js(c), "X": {k: v[c] for k, v in TX.items()}}
     body = f"""<main>
 <section class="phead slim"><div class="wrap"><div class="crumb"><a href="index.html">{e(UI['home'][c])}</a> › {e(B['h'])}</div><h1>{e(B['h'])}</h1><p>{e(B['p'])}</p></div></section>
 <section class="band"><div class="wrap"><form class="bk" id="bk" novalidate>
@@ -192,7 +266,8 @@ def page_book(c):
 <label><input type="radio" name="t" value="floor"><b>{e(B['type_floor'])}</b><small>{e(B['type_floor_d'])}</small></label></div>
 <label class="cartsw"><input type="checkbox" name="cart" checked> {e(B['cart'])}</label></fieldset>
 <fieldset><legend>{e(B['s2'])}</legend><div class="days" id="days"></div><div id="slotsinfo" class="note"></div><div class="slots" id="slots"></div><div class="durs" id="durs"></div></fieldset>
-<fieldset><legend>{e(B['s3'])}</legend><div class="bkgrid">
+<fieldset><legend>{e(TX['bk_x'][c].replace('4.', '3.'))}</legend><p class="note">{e(TX['bk_x_p'][c])}</p><div id="xtr"></div></fieldset>
+<fieldset><legend>{e(B['s3'].replace('3.', '4.'))}</legend><div class="bkgrid">
 <label class="f">{e(B['name'])} *<input name="name" autocomplete="name" required></label>
 <label class="f">{e(B['phone'])} *<input name="phone" type="tel" autocomplete="tel" inputmode="tel" required></label>
 <label class="f">{e(B['car'])} *<input name="car" required></label>
@@ -202,7 +277,7 @@ def page_book(c):
 <div class="bksum"><div class="info" id="sum">–</div><button class="btn btn-main" type="submit" id="send">{e(B['send'])}</button></div><div class="bkmsg" id="msg" role="alert"></div>
 </form><div id="ok" hidden></div></div></section>
 {contact(c)}</main>
-<script>window.BKCFG={json.dumps(cfg, ensure_ascii=False)};</script><script src="/assets/book.js?v={CSS_H}" defer></script>"""
+<script>window.BKCFG={json.dumps(cfg, ensure_ascii=False)};</script><script src="/assets/book.js?v={BK_H}" defer></script>"""
     return head(c, "buchen.html", *m) + topbar(c, "buchen.html") + body + footer(c)
 
 def legal(kind):
@@ -241,13 +316,13 @@ def write(path, s):
 n = 0
 for c in LANGS:
     d = pre(c)
-    for name, fn in (("index.html", page_index), ("preise.html", page_prices), ("regeln.html", page_rules), ("buchen.html", page_book)):
+    for name, fn in (("index.html", page_index), ("preise.html", page_prices), ("werkzeug.html", page_tools), ("regeln.html", page_rules), ("buchen.html", page_book)):
         write(d + name, fn(c)); n += 1
 for k in ("impressum", "datenschutz", "agb", "widerrufsrecht"):
     write(k + ".html", legal(k)); n += 1
     for c in LANGS[1:]:
         write(c + "/" + k + ".html", f'<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=../{k}.html"><link rel="canonical" href="{BASE}{k}.html">'); n += 1
-sm = "".join(f"<url><loc>{url(c, p)}</loc></url>" for c in LANGS for p in ("index.html", "preise.html", "buchen.html", "regeln.html")) + "".join(f"<url><loc>{BASE}{k}.html</loc></url>" for k in ("impressum", "datenschutz", "agb", "widerrufsrecht"))
+sm = "".join(f"<url><loc>{url(c, p)}</loc></url>" for c in LANGS for p in ("index.html", "preise.html", "werkzeug.html", "buchen.html", "regeln.html")) + "".join(f"<url><loc>{BASE}{k}.html</loc></url>" for k in ("impressum", "datenschutz", "agb", "widerrufsrecht"))
 write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>')
 write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {BASE}sitemap.xml\n")
 write("_headers", "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/assets/*\n  Cache-Control: public, max-age=604800\n/assets/css/*\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable\n")
