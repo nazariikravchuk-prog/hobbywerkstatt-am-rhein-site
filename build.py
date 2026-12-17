@@ -139,7 +139,7 @@ def head(c, page, title, desc, alt=True, base=False, extra=None, hl=None):
     return f"""<!DOCTYPE html><html lang="{HTML_LANG[c]}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 {('<base href="' + (base if isinstance(base, str) else '/') + '">') if base else ''}<title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url(c, page)}">{alts}
 <meta property="og:type" content="website"><meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{url(c, page)}"><meta property="og:locale" content="{LOCALE[c]}"><meta property="og:image" content="{BASE}assets/photo/about.webp">
-<meta name="theme-color" content="#232f55"><link rel="icon" href="{up(c)}assets/favicon.png" type="image/png"><link rel="apple-touch-icon" href="{up(c)}assets/apple-touch-icon.png">
+<meta name="msvalidate.01" content="36617C4B8901CD6FF9B6D66C3C6515C0"><meta name="theme-color" content="#232f55"><link rel="icon" href="{up(c)}assets/favicon.png" type="image/png"><link rel="apple-touch-icon" href="{up(c)}assets/apple-touch-icon.png">
 <link rel="preload" href="/fonts/barlow-condensed-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/assets/css/s.{CSS_H}.css"><script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>{''.join('<script type="application/ld+json">' + json.dumps(x, ensure_ascii=False) + '</script>' for x in (extra or []))}</head><body>"""
 
