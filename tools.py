@@ -25,7 +25,6 @@ UNITS = {
 # id, cat, price (float) or None, unit, names, short description (optional)
 TOOLS = [
     # Pakete
-    ("p_oel", "pkg", 12, "use", ("Paket Ölwechsel", "Oil change package", "Пакет «Заміна масла»", "Пакет «Замена масла»", "Pakiet wymiana oleju")),
     ("p_brems", "pkg", 20, "use", ("Paket Bremsen", "Brake package", "Пакет «Гальма»", "Пакет «Тормоза»", "Pakiet hamulce")),
     ("p_fahrw", "pkg", 12, "use", ("Paket Fahrwerk", "Suspension package", "Пакет «Ходова»", "Пакет «Ходовая»", "Pakiet zawieszenie")),
     ("p_fahrwp", "pkg", 25, "use", ("Paket Fahrwerk Premium", "Suspension package Premium", "Пакет «Ходова Преміум»", "Пакет «Ходовая Премиум»", "Pakiet zawieszenie Premium")),
@@ -73,7 +72,7 @@ TOOLS = [
 
 # Arbeiten für den Projekt-Planer: id, Name, Richtwert Stunden, Typ (lift/big/floor), empfohlene Extras
 JOBS = [
-    ("oel", ("Ölwechsel", "Oil change", "Заміна масла", "Замена масла", "Wymiana oleju"), 1, "lift", ["p_oel", "altoel", "oelf"]),
+    ("oel", ("Ölwechsel", "Oil change", "Заміна масла", "Замена масла", "Wymiana oleju"), 1, "lift", ["altoel", "oelf"]),
     ("brems", ("Bremsen vorne oder hinten", "Brakes front or rear", "Гальма передні або задні", "Тормоза передние или задние", "Hamulce przód lub tył"), 2, "lift", ["p_brems"]),
     ("bremsfl", ("Bremsflüssigkeit wechseln", "Brake fluid change", "Заміна гальмівної рідини", "Замена тормозной жидкости", "Wymiana płynu hamulcowego"), 1, "lift", ["entlfl", "bremsfl"]),
     ("reifen", ("Reifen wechseln & wuchten (4 Räder)", "Change & balance tyres (4 wheels)", "Перебортування і балансування (4 колеса)", "Перебортовка и балансировка (4 колеса)", "Wymiana i wyważenie opon (4 koła)"), 1, "floor", ["reifenm"]),
@@ -83,7 +82,7 @@ JOBS = [
     ("kupp", ("Kupplung wechseln", "Clutch replacement", "Заміна зчеплення", "Замена сцепления", "Wymiana sprzęgła"), 6, "lift", ["p_kupp", "getrh"]),
     ("motor", ("Motor aus- und einbauen", "Engine out and in", "Зняття і встановлення двигуна", "Снятие и установка двигателя", "Wymontowanie i montaż silnika"), 8, "lift", ["p_motor", "motorkran", "motorbr"]),
     ("hu", ("Auto für die HU vorbereiten", "Prepare for MOT (HU)", "Підготовка до техогляду (HU)", "Подготовка к техосмотру (HU)", "Przygotowanie do przeglądu (HU)"), 2, "lift", ["diag"]),
-    ("camper", ("Wohnmobil / Transporter Wartung", "Camper / van service", "Обслуговування кемпера / буса", "Обслуживание кемпера / буса", "Serwis kampera / busa"), 2, "big", ["p_oel", "altoel", "oelf"]),
+    ("camper", ("Wohnmobil / Transporter Wartung", "Camper / van service", "Обслуговування кемпера / буса", "Обслуживание кемпера / буса", "Serwis kampera / busa"), 2, "big", ["altoel", "oelf"]),
 ]
 
 def name(tid, c):

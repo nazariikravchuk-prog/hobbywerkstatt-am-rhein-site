@@ -1,3 +1,4 @@
+import re
 # -*- coding: utf-8 -*-
 import os, re, json, hashlib, html as H
 from urllib.parse import quote
@@ -439,7 +440,7 @@ for a, b, c in REDIRECTS:
     if a.endswith("/") and a != "/" and not a.endswith("*"):
         _rl.append(f"{a[:-1]} {b} {c}")
 write("_redirects", "\n".join(_rl) + "\n")
-write("404.html", head("de", "404.html", "Seite nicht gefunden | Hobbywerkstatt am Rhein", "Diese Seite gibt es nicht mehr.", alt=False, base=True) + topbar("de", "404.html", home=True) + """<main><section class="phead slim"><div class="wrap"><h1>Seite nicht gefunden</h1><p>Diese Seite gibt es nicht mehr. Hier geht es weiter:</p><p><a class="btn btn-main" href="buchen.html">Hebebühne buchen</a> <a class="btn btn-ghost" href="preise.html">Preise</a> <a class="btn btn-ghost" href="index.html">Startseite</a></p></div></section></main>""" + footer("de"))
+write("404.html", re.sub(r'<link rel="canonical"[^>]*>', '<meta name="robots" content="noindex">', head("de", "404.html", "Seite nicht gefunden | Hobbywerkstatt am Rhein", "Diese Seite gibt es nicht mehr.", alt=False, base=True)) + topbar("de", "404.html", home=True) + """<main><section class="phead slim"><div class="wrap"><h1>Seite nicht gefunden</h1><p>Diese Seite gibt es nicht mehr. Hier geht es weiter:</p><p><a class="btn btn-main" href="buchen.html">Hebebühne buchen</a> <a class="btn btn-ghost" href="preise.html">Preise</a> <a class="btn btn-ghost" href="index.html">Startseite</a></p></div></section></main>""" + footer("de"))
 write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {BASE}sitemap.xml\n")
 write("_headers", "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/assets/*\n  Cache-Control: public, max-age=604800\n/assets/css/*\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable\n")
 print("ok", n)

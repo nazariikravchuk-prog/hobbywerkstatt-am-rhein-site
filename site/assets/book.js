@@ -20,7 +20,7 @@ function xsum(){var s=0;Object.keys(st.x).forEach(function(id){var t=TM[id];if(t
 function xlist(){return Object.keys(st.x).filter(function(id){return TM[id]}).map(function(id){var t=TM[id],q=xqty(t);return (q>1?q+'× ':'')+t.n})}
 function xfmt(t){return t.p===null?X.on_req:(t.p===0?X.free:fmt(t.p))}
 var xel=document.getElementById('xtr');
-function renderX(){if(!xel)return;var showAll=xel.dataset.all==='1';var pick=['p_oel','p_brems','p_fahrw','reifenm','diag','motorkran','altoel','oelf','posit','berat'];
+function renderX(){if(!xel)return;var showAll=xel.dataset.all==='1';var pick=['p_brems','p_fahrw','reifenm','diag','motorkran','altoel','oelf','posit','berat'];
  var html='';var cats=TL.cats;var groups={};TL.tools.forEach(function(t){if(showAll||pick.indexOf(t.id)>=0||st.x[t.id]){(groups[t.cat]=groups[t.cat]||[]).push(t)}});
  Object.keys(cats).forEach(function(k){if(!groups[k])return;html+='<div class="xg"><h4>'+cats[k]+'</h4><div class="xchips">';groups[k].forEach(function(t){html+='<label class="xc"><input type="checkbox" data-x="'+t.id+'"'+(st.x[t.id]?' checked':'')+'><span>'+t.n+'</span><b>'+xfmt(t)+(t.p&&t.u!=='use'&&t.u!=='once'?' <small>'+TL.units[t.u]+'</small>':'')+'</b></label>'});html+='</div></div>'});
  html+='<button type="button" class="linkbtn" id="xmore">'+(showAll?X.bk_less:X.bk_more)+'</button>';xel.innerHTML=html;
