@@ -188,7 +188,7 @@ function custMail_(kind, to, lang, o) {
   } else {
     subj = kind === 'confirm' ? L.c_s : L.r_s;
     html = hi + '<p>' + esc_(kind === 'confirm' ? L.c_p : L.r_p) + '</p>' + rows_(L, o) + '<p style="background:#fff8e1;border-radius:10px;padding:10px 12px">' + esc_(L.bring) + '</p>' +
-      btn_(MAPS, L.route, true) + (o.start ? btn_(gcal_(o), L.cal, false) : '') + (o.cancel ? btn_(o.cancel, L.cancel, false) : '') + '<p>' + esc_(L.q) + ' <a href="' + WA + '">+49 1575 078 2128</a></p><p>' + esc_(L.bye) + '</p>';
+      btn_(MAPS, L.route, true) + (o.start ? btn_(gcal_(o), L.cal, false) : '') + (o.cancel ? btn_(o.cancel, L.cancel, false) : '') + '<p>' + esc_(L.q) + ' <a href="' + WA + '">+49 1575 078 2128</a></p><p style="color:#4b5675">💡 ' + esc_(L.tip) + '</p><p>' + esc_(L.bye).replace(/\n/g, '<br>') + '</p>';
   }
   MailApp.sendEmail({ to: to, subject: subj, htmlBody: wrap_(html), name: 'Hobbywerkstatt am Rhein', replyTo: 'service@werkstatt-am-rhein.de' });
 }
