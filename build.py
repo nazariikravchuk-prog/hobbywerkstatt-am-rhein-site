@@ -124,7 +124,7 @@ def head(c, page, title, desc, alt=True, base=False, extra=None):
           "makesOffer": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Hebebühne mieten"}, "price": "14.50", "priceCurrency": "EUR", "unitText": "Stunde"}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Hebebühne mit Werkzeugwagen"}, "price": "17.50", "priceCurrency": "EUR", "unitText": "Stunde"}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Tagespaket 8 Stunden"}, "price": "125", "priceCurrency": "EUR"}],
           "address": {"@type": "PostalAddress", "streetAddress": "Rheingaustraße 19", "postalCode": "65375", "addressLocality": "Oestrich-Winkel", "addressCountry": "DE"},
           "geo": {"@type": "GeoCoordinates", "latitude": 50.0016, "longitude": 8.0236},
-          "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], "opens": "09:00", "closes": "19:00"}],
+          "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "09:00", "closes": "18:00"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": "Saturday", "opens": "09:00", "closes": "19:00"}],
           "aggregateRating": {"@type": "AggregateRating", "ratingValue": "4.9", "reviewCount": NREV}}
     return f"""<!DOCTYPE html><html lang="{HTML_LANG[c]}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 {'<base href="/">' if base else ''}<title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{url(c, page)}">{alts}
@@ -249,7 +249,7 @@ def lifts(c):
 
 def hwcfg(c):
     cfg = {"lang": c, "up": up(c), "ep": ENDPOINT, "X": {k: v[c] for k, v in TX.items()}, "TL": TLS.as_js(c),
-           "hol": HOLIDAYS, "closed": CLOSED_RANGES, "lifts": {"wk": [1, 2, 3], "sat": [1, 2, 3, 5], "big": [7]}, "open": 9, "close": 19}
+           "hol": HOLIDAYS, "closed": CLOSED_RANGES, "lifts": {"wk": [1, 2, 3], "sat": [1, 2, 3, 5], "big": [7]}, "open": 9, "close": 18, "closeSat": 19}
     return f'<script>window.HWCFG={json.dumps(cfg, ensure_ascii=False)};</script><script src="/assets/hw.js?v={HW_H}" defer></script>'
 
 def planner(c):
@@ -338,7 +338,7 @@ CLOSED_RANGES = [["2026-12-23", "2027-01-10"]]
 def page_book(c):
     m = META["buchen"][c]; B = BK[c]
     cfg = {"ep": ENDPOINT, "wa": WA, "lang": c, "B": B, "wd": WD[c], "hol": HOLIDAYS, "closed": CLOSED_RANGES,
-           "lifts": {"wk": [1, 2, 3], "sat": [1, 2, 3, 5], "big": [7]}, "floorCap": 7, "open": 9, "close": 19, "days": 42,
+           "lifts": {"wk": [1, 2, 3], "sat": [1, 2, 3, 5], "big": [7]}, "floorCap": 7, "open": 9, "close": 18, "closeSat": 19, "days": 42,
            "TL": TLS.as_js(c), "X": {k: v[c] for k, v in TX.items()}}
     body = f"""<main>
 <section class="phead slim"><div class="wrap"><div class="crumb"><a href="index.html">{e(UI['home'][c])}</a> › {e(B['h'])}</div><h1>{e(B['h'])}</h1><p>{e(B['p'])}</p></div></section>

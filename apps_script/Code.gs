@@ -6,7 +6,7 @@
  */
 var CFG = {
   CAL_ID: 'primary',            // Kalender, in den gebucht wird (und aus dem belegte Zeiten gelesen werden)
-  OPEN: 9, CLOSE: 19,           // Mo–Sa 9–19 Uhr
+  OPEN: 9, CLOSE: 18, CLOSE_SAT: 19,           // Mo–Fr 9–18, Sa 9–19 Uhr
   LIFTS_WEEK: [1, 2, 3],        // Mo–Fr vermietbar (+ Bühne 7 separat)
   LIFTS_SAT: [1, 2, 3, 5],      // Samstag
   BIG: [7],                     // Bühne 7 bis 6 t
@@ -49,7 +49,7 @@ function occupancy_(d) {
     if (!RELEVANT.test(t + ' ' + desc)) return;
     if (ev.isAllDayEvent()) return;
     var s = ev.getStartTime(), e = ev.getEndTime();
-    var h0 = Math.max(CFG.OPEN, s.getHours()), h1 = Math.min(CFG.CLOSE, e.getHours() + (e.getMinutes() > 0 ? 1 : 0));
+    var h0 = Math.max(CFG.OPEN, s.getHours()), h1 = Math.min(CFG.CLOSE_SAT, e.getHours() + (e.getMinutes() > 0 ? 1 : 0));
     var tag = /\[HW\]\s*lift=(\d)/.exec(desc), isFloor = /\[HW\]\s*floor|platz ohne/i.test(t + ' ' + desc);
     var lift = tag ? +tag[1] : null;
     if (!lift) { var m = /(?:hebeb[üu]hne|b[üu]hne|buehne|lift)\s*(?:nr\.?\s*)?([1-7])\b/i.exec(t + ' ' + desc) || /\bnr\.?\s*([1-7])\b/i.exec(t + ' ' + desc); if (m) lift = +m[1]; }
@@ -103,7 +103,7 @@ function doPost(e) {
   var name = String(b.name || '').slice(0, 80).trim(), phone = String(b.phone || '').slice(0, 40).trim(), car = String(b.car || '').slice(0, 80).trim(), job = String(b.job || '').slice(0, 200).trim();
   var t = ['lift', 'big', 'floor'].indexOf(b.t) >= 0 ? b.t : null, s = parseInt(b.s, 10), h = parseInt(b.h, 10), d = parseDay_(b.d), cart = !!b.cart, lang = String(b.lang || 'de').slice(0, 2);
   if (!name || !phone || !car || !t || !d || isNaN(s) || isNaN(h) || h < 1 || h > 10) return json_({ ok: false, err: 'invalid' });
-  if (closed_(d) || s < CFG.OPEN || s + h > CFG.CLOSE) return json_({ ok: false, err: 'closed' });
+  if (closed_(d) || s < CFG.OPEN || s + h > (d.getDay() === 6 ? CFG.CLOSE_SAT : CFG.CLOSE)) return json_({ ok: false, err: 'closed' });
   var now = new Date(); if (at_(d, s) < now) return json_({ ok: false, err: 'past' });
   if ((at_(d, 0) - now) / 864e5 > CFG.MAX_DAYS) return json_({ ok: false, err: 'far' });
   var cache = CacheService.getScriptCache(), rk = 'r:' + phone.replace(/\D/g, ''), cnt = +(cache.get(rk) || 0);

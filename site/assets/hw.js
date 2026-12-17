@@ -41,11 +41,11 @@ if(pl){var jobsEl=pl.querySelector('.pjobs'),out=pl.querySelector('.pout'),cur=n
 
 /* ---------- Live-Status ---------- */
 var lv=document.getElementById('live');
-if(lv&&C.ep){var now=new Date(),d=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0'),dw=now.getDay(),hr=now.getHours();
- var closed=dw===0||(C.hol||[]).indexOf(d)>=0||(C.closed||[]).some(function(r){return d>=r[0]&&d<=r[1]})||hr>=C.close-1;
+if(lv&&C.ep){var now=new Date(),CLS=now.getDay()===6?(C.closeSat||C.close):C.close,d=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0')+'-'+String(now.getDate()).padStart(2,'0'),dw=now.getDay(),hr=now.getHours();
+ var closed=dw===0||(C.hol||[]).indexOf(d)>=0||(C.closed||[]).some(function(r){return d>=r[0]&&d<=r[1]})||hr>=CLS-1;
  function put(cls,txt){lv.className='live '+cls;lv.querySelector('span').textContent=txt;lv.hidden=false}
  if(closed){put('off',X.live_closed)}else{fetch(C.ep+'?a=avail&d='+d).then(function(r){return r.json()}).then(function(j){if(!j||!j.ok)return;var L=(dw===6?C.lifts.sat:C.lifts.wk).concat(C.lifts.big);var h0=Math.max(hr<C.open?C.open:hr,C.open);
   function freeAt(h){var n=0;L.forEach(function(x){if(((j.lifts||{})[x]||[]).indexOf(h)<0)n++});return n-((j.any||{})[h]||0)}
-  var nowFree=hr>=C.open?freeAt(hr):0,later=0;for(var h=h0;h<C.close;h++)if(freeAt(h)>0)later++;
+  var nowFree=hr>=C.open?freeAt(hr):0,later=0;for(var h=h0;h<CLS;h++)if(freeAt(h)>0)later++;
   if(hr>=C.open&&nowFree>0)put('on',X.live_now+': '+nowFree+' '+X.live_lifts);else if(later)put('on',X.live_today);else put('off',X.live_full)}).catch(function(){})}}
 })();
