@@ -151,6 +151,7 @@ function doPost(e) {
     var id = ev.getId(), cancelUrl = ScriptApp.getService().getUrl() + '?a=cancel&id=' + encodeURIComponent(id) + '&k=' + token_(id);
     try { ev.setTag('hw', '1'); ev.setTag('lang', lang); ev.setTag('code', code); if (email) { ev.setTag('mail', email); ev.setTag('rv', rv ? '1' : '0'); ev.setTag('cancel', cancelUrl); } } catch (x) {}
     if (email) { try { custMail_('confirm', email, lang, { when: Utilities.formatDate(at_(d, s), TZ, 'dd.MM.yyyy HH:mm') + '–' + pad_(s + h) + ':00', place: t === 'floor' ? null : lift, code: code, price: price, xs: xs, cancel: cancelUrl, name: name, start: at_(d, s), end: at_(d, s + h) }); } catch (x) {} }
+    kommo_({ title: 'Online-Buchung: ' + title.replace('🔧 ', '') + ' – ' + Utilities.formatDate(at_(d, s), TZ, 'dd.MM. HH:mm'), price: price, name: name, phone: phone, email: email, tag: 'Online-Buchung', text: desc });
     notify_('Neue Buchung: ' + title + ' – ' + Utilities.formatDate(at_(d, s), TZ, 'EEE dd.MM. HH:mm') + '–' + pad_(s + h) + ':00', desc + '\n\nStorno-Link: ' + cancelUrl);
     return json_({ ok: true, lift: lift, code: code, cancel: cancelUrl });
   } finally { lock.releaseLock(); }
@@ -261,6 +262,7 @@ function wait_(b) {
   } finally { lock.releaseLock(); }
   cache.put(rk, String(cnt + 1), 3600);
   var what = (t === 'big' ? 'Bühne 7 bis 6 t' : (t === 'floor' ? 'Platz ohne Bühne' : 'Hebebühne')) + ', ' + h + ' Std.';
+  kommo_({ title: 'Warteliste ' + Utilities.formatDate(d, TZ, 'dd.MM.') + ' – ' + name, price: 0, name: name, phone: phone, email: email, tag: 'Warteliste', text: 'Wunsch: ' + what + ', ' + Utilities.formatDate(d, TZ, 'dd.MM.yyyy') });
   notify_('Warteliste: ' + Utilities.formatDate(d, TZ, 'EEE dd.MM.') + ' · ' + name, 'Neuer Eintrag auf der Warteliste\n\nTag: ' + Utilities.formatDate(d, TZ, 'EEEE, dd.MM.yyyy') + '\nWunsch: ' + what + '\nName: ' + name + '\nTelefon: ' + phone + (email ? '\nE-Mail: ' + email : '') + '\nSprache: ' + lang + '\nWhatsApp: https://wa.me/' + phone.replace(/\D/g, '').replace(/^0/, '49') + '\n\nWird etwas frei, bekommt der Kunde automatisch eine E-Mail (falls angegeben) und Sie eine Benachrichtigung.');
   if (email) { try { var L = WLT[lang] || WLT.de; MailApp.sendEmail({ to: email, subject: L.s, htmlBody: wrap_('<p>' + esc_(L.p) + ' <b>' + Utilities.formatDate(d, TZ, 'dd.MM.yyyy') + '</b> (' + h + ' h).</p><p>' + esc_(L.p2) + '</p>'), name: 'Hobbywerkstatt am Rhein', replyTo: 'service@werkstatt-am-rhein.de' }); } catch (x) {} }
   return json_({ ok: true });
@@ -311,6 +313,7 @@ function voucher_(b) {
   var title = KIND[k][0] + (k === 'own' ? ' ' + amount + ' €' : ''), total = amount * qty;
   var code = 'G' + Utilities.formatDate(new Date(), TZ, 'ddHHmm') + Math.floor(Math.random() * 90 + 10);
   var lines = [qty + '× ' + title, 'Summe: ' + total.toFixed(2).replace('.', ',') + ' € (Bezahlung vor Ort)', 'Für: ' + (String(b.forname || '').slice(0, 80) || '–'), 'Abholung: ' + (String(b.pick || '').slice(0, 60) || '–'), 'Nachricht: ' + (String(b.note || '').slice(0, 300) || '–'), '', 'Besteller: ' + name, 'Telefon: ' + phone, email ? 'E-Mail: ' + email : '', 'Sprache: ' + lang, 'Bestellnr.: ' + code, 'WhatsApp: https://wa.me/' + phone.replace(/\D/g, '').replace(/^0/, '49')].filter(String);
+  kommo_({ title: 'Gutschein ' + code + ': ' + qty + '× ' + title, price: total, name: name, phone: phone, email: email, tag: 'Gutschein', text: lines.join('\n') });
   notify_('🎁 Gutschein-Bestellung ' + code + ': ' + qty + '× ' + title + ' – ' + name, 'Neue Gutschein-Bestellung über die Website (Bezahlung bei Abholung):\n\n' + lines.join('\n') + '\n\nBitte Gutschein vorbereiten (Nummer ' + code + ') und den Kunden bei Fragen per WhatsApp kontaktieren.');
   if (email) { try { var L = GST[lang] || GST.de, M = MT[lang] || MT.de; MailApp.sendEmail({ to: email, subject: L.s, htmlBody: wrap_('<p>' + esc_(M.hi) + ' ' + esc_(name) + ',</p><p>' + esc_(L.p) + '</p><table style="border-collapse:collapse;margin:10px 0"><tr><td style="padding:4px 14px 4px 0;color:#6b7590">#</td><td style="font-weight:600">' + code + '</td></tr><tr><td style="padding:4px 14px 4px 0;color:#6b7590">✓</td><td style="font-weight:600">' + qty + '× ' + esc_(title) + '</td></tr><tr><td style="padding:4px 14px 4px 0;color:#6b7590">€</td><td style="font-weight:600">' + total.toFixed(2).replace('.', ',') + ' €</td></tr></table><p>' + esc_(isoDay_(new Date()) > '2027-01-10' ? L.h.split(' · ')[0] : L.h) + '</p>' + btn_(MAPS, M.route, true) + '<p>' + esc_(M.q) + ' <a href="' + WA + '">+49 1575 078 2128</a></p>'), name: 'Hobbywerkstatt am Rhein', replyTo: 'service@werkstatt-am-rhein.de' }); } catch (x) {} }
   stat_('voucher');
@@ -375,4 +378,19 @@ function autoWeekly() {
     tr('Stunden je Bühne', Object.keys(hrs).sort().map(function (k) { return k + ': ' + hrs[k].toFixed(0) + ' h'; }).join(' · ') || '–') + tr('Beliebteste Extras', topx) +
     tr('Diese Woche gebucht', Object.keys(next).map(function (k) { return k + ': ' + next[k]; }).join(' · ') || 'noch keine') + '</table>';
   MailApp.sendEmail({ to: CFG.NOTIFY || Session.getEffectiveUser().getEmail(), subject: 'Hobbywerkstatt – Wochenbericht ' + Utilities.formatDate(mon, TZ, 'dd.MM.'), htmlBody: wrap_(html), name: 'Hobbywerkstatt Online-Buchung' });
+}
+
+
+/* ===================== Kommo (optional: Script-Eigenschaft KOMMO_TOKEN) ===================== */
+var KOMMO = 'https://werkstattamrhein.kommo.com';
+function kommo_(o) {
+  var tok = PropertiesService.getScriptProperties().getProperty('KOMMO_TOKEN'); if (!tok) return;
+  try {
+    var cf = [{ field_code: 'PHONE', values: [{ value: o.phone, enum_code: 'MOB' }] }];
+    if (o.email) cf.push({ field_code: 'EMAIL', values: [{ value: o.email, enum_code: 'WORK' }] });
+    var body = [{ name: o.title, price: Math.round(o.price || 0), _embedded: { tags: [{ name: 'Hobbywerkstatt' }, { name: o.tag }], contacts: [{ first_name: o.name, custom_fields_values: cf }] } }];
+    var r = UrlFetchApp.fetch(KOMMO + '/api/v4/leads/complex', { method: 'post', contentType: 'application/json', headers: { Authorization: 'Bearer ' + tok }, payload: JSON.stringify(body), muteHttpExceptions: true });
+    var j = JSON.parse(r.getContentText() || '[]'), id = j && j[0] && j[0].id;
+    if (id && o.text) UrlFetchApp.fetch(KOMMO + '/api/v4/leads/' + id + '/notes', { method: 'post', contentType: 'application/json', headers: { Authorization: 'Bearer ' + tok }, payload: JSON.stringify([{ note_type: 'common', params: { text: o.text } }]), muteHttpExceptions: true });
+  } catch (x) {}
 }
