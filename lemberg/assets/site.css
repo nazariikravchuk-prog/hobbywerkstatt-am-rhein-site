@@ -168,6 +168,17 @@ footer.foot .wrap.legal{display:block}footer.foot .flogo{height:54px;width:auto;
 .live{position:absolute;right:20px;top:20px;font-size:13px;font-weight:600;color:var(--ink);background:var(--yel);padding:3px 10px;border-radius:99px}
 .live::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--petrol);margin-right:6px;vertical-align:1px}
 @media (max-width:980px){.curgrid{grid-template-columns:1fr}}
+
+.why{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:2px solid var(--ink)}
+.why>div{padding:24px 24px 26px 0;border-bottom:1px solid var(--line)}.why>div:not(:nth-child(3n+1)){padding-left:24px;border-left:1px solid var(--line)}
+.why h3{font-size:20px;margin-bottom:8px}.why h3::before{content:"";display:block;width:24px;height:2px;background:var(--yel);margin-bottom:14px}.why p{color:var(--mute);margin:0;font-size:16px}
+.person{display:flex;gap:16px;align-items:center;margin-top:26px;padding:18px;border:1px solid rgba(255,255,255,.15);border-radius:8px}
+.person .pm svg{width:64px;height:64px;display:block}.person b{display:block;color:#fff;font-size:18px}.person span{color:#BFD0C8;font-size:14px}.person p{margin:6px 0 0;font-size:15px}.person a{color:var(--yel)}
+.assure{list-style:none;padding:0;margin:18px 0 0;display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px;color:#BFD0C8}.assure li::before{content:"✓ ";color:var(--yel);font-weight:700}
+.mbar{display:none}
+@media (max-width:980px){.why{grid-template-columns:1fr}.why>div,.why>div:not(:nth-child(3n+1)){padding:20px 0;border-left:0}
+.mbar{display:grid;grid-template-columns:1fr 1fr 1.3fr;position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--petrol);border-top:1px solid rgba(255,255,255,.15)}
+.mbar a{color:#F4F2E8;text-align:center;padding:13px 4px;font-weight:600;text-decoration:none;font-size:15px}.mbar a:last-child{background:var(--yel);color:var(--ink)}body{padding-bottom:50px}}
 @media (max-width:1150px){nav.main{display:none;position:absolute;top:68px;left:0;right:0;background:#fff;flex-direction:column;padding:16px 24px;border-bottom:1px solid var(--line)}nav.main.open{display:flex}.menu{display:inline-block}}
 @media (max-width:980px){.top .btn{display:none}.hero .wrap,.split,.ask,.refgrid{grid-template-columns:1fr}.hero .iso{width:100%;margin:0}.hero .wrap{padding-top:36px}
 .who,.svc,.posts{grid-template-columns:1fr}.who a,.who a+a,.post,.post+.post{padding:22px 0;border-right:0;border-bottom:1px solid var(--line)}
