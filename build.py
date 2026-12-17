@@ -86,6 +86,7 @@ HOBBY_CSS = """
 .pxl{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}.pxl li{display:flex;justify-content:space-between;gap:10px}.pxl input{accent-color:#f8b703}
 .ptot{display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px;font-size:18px}.ptot b{font:700 36px/1 "Barlow Condensed",sans-serif;color:var(--accent)}
 .plan .btn{margin-top:10px}
+.vachint{background:rgba(248,183,3,.14);border-radius:12px;padding:10px 14px;color:var(--ink)}.vachint .linkbtn{padding:0}
 .why{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-top:20px}.why div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}.why b{display:block;font:700 22px/1.1 "Barlow Condensed",sans-serif;margin-bottom:6px}.why b::before{content:"✓ ";color:var(--accent)}.why p{margin:0;font-size:15px;color:var(--mute)}
 .bring{list-style:none;padding:0;margin:14px 0;display:grid;gap:8px}.bring li{display:flex;gap:10px;align-items:flex-start}.bring li::before{content:"☐";font-size:20px;line-height:1;color:var(--accent)}
 .live small{font-weight:500;opacity:.85}
@@ -352,7 +353,7 @@ def page_book(c):
 <label><input type="radio" name="t" value="big"><b>{e(B['type_big'])}</b><small>{e(B['type_big_d'])}</small></label>
 <label><input type="radio" name="t" value="floor"><b>{e(B['type_floor'])}</b><small>{e(B['type_floor_d'])}</small></label></div>
 <label class="cartsw"><input type="checkbox" name="cart" checked> {e(B['cart'])}</label></fieldset>
-<fieldset><legend>{e(B['s2'])}</legend><div class="days" id="days"></div><div id="slotsinfo" class="note"></div><div class="slots" id="slots"></div><div class="durs" id="durs"></div></fieldset>
+<fieldset><legend>{e(B['s2'])}</legend><p class="note vachint" id="vachint" hidden>{e(TX['vac'][c])} <button type="button" class="linkbtn" id="vacgo"></button></p><div class="days" id="days"></div><div id="slotsinfo" class="note"></div><div class="slots" id="slots"></div><div class="durs" id="durs"></div></fieldset>
 <fieldset><legend>{e(TX['bk_x'][c].replace('4.', '3.'))}</legend><p class="note">{e(TX['bk_x_p'][c])}</p><div id="xtr"></div></fieldset>
 <fieldset><legend>{e(B['s3'].replace('3.', '4.'))}</legend><div class="bkgrid">
 <label class="f">{e(B['name'])} *<input name="name" autocomplete="name" required></label>

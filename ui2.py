@@ -95,3 +95,5 @@ TX.update({
                 ["Części dobrane do auta (HSN/TSN pod ręką)", "30 € kaucji", "Ubranie robocze", "Olej, płyny i drobne części do auta", "Zapas czasu – lepiej zarezerwować godzinę więcej"]),
     "bring_note": _d("Werkzeug, Hebebühne, Druckluft, Licht und Entsorgung haben wir.", "We provide tools, lift, compressed air, light and disposal.", "Інструмент, підйомник, стиснене повітря, світло й утилізація – у нас.", "Инструмент, подъёмник, сжатый воздух, свет и утилизация – у нас.", "Narzędzia, podnośnik, sprężone powietrze, światło i utylizacja – u nas."),
 })
+
+TX["vac"] = _d("🎄 Betriebsurlaub 23.12.–10.01. – buchen Sie gern schon jetzt Ihren Termin danach:", "🎄 Closed for holidays 23 Dec – 10 Jan – you can already book your slot afterwards:", "🎄 Відпустка 23.12–10.01 – вже зараз можна забронювати час після неї:", "🎄 Отпуск 23.12–10.01 – уже сейчас можно забронировать время после него:", "🎄 Przerwa świąteczna 23.12–10.01 – już teraz możesz zarezerwować termin po niej:")
