@@ -106,7 +106,7 @@ POSTS = [
         ("Tipps", ["Bei Klassikern lohnt sich vor jeder größeren Arbeit ein Plan: Fotos machen, Schrauben beschriften, Teile vorher bestellen. Für ein H-Kennzeichen sollte der Originalzustand erhalten bleiben – im Zweifel vorher mit dem Prüfer sprechen."])]),
  dict(slug="mietwerkstatt-wiesbaden-mainz", photo="about", date="2026-12-17", job=None,
   title="Mietwerkstatt Wiesbaden & Mainz – Hebebühne mieten ab 14,50 € | Hobbywerkstatt am Rhein",
-  desc="Mietwerkstatt für Wiesbaden und Mainz: bis zu 5 Hebebühnen inkl. Bühne bis 6 t, Werkzeug, Online-Buchung mit Live-Verfügbarkeit, Mo–Sa geöffnet. Hobbywerkstatt am Rhein in Oestrich-Winkel.",
+  desc="Mietwerkstatt für Wiesbaden und Mainz: 7 Hebebühnen in der Halle inkl. Bühne bis 6 t, Werkzeug, Online-Buchung mit Live-Verfügbarkeit, Mo–Sa geöffnet. Hobbywerkstatt am Rhein in Oestrich-Winkel.",
   h1="Mietwerkstatt für Wiesbaden und Mainz",
   intro="Du suchst eine Mietwerkstatt oder Selbsthilfewerkstatt in Wiesbaden oder Mainz? Die Hobbywerkstatt am Rhein in Oestrich-Winkel ist über die B42 schnell erreichbar – und du buchst deine Hebebühne online mit Live-Verfügbarkeit.",
   secs=[("Was dich erwartet", {"ul": ["Hebebühnen für Pkw, Bühne 7 bis 6 t für Transporter und Wohnmobile", "Werkzeugwagen, Werkzeugpakete und Spezialwerkzeug mit festen Preisen", "Mechaniker vor Ort für Tipps – und eine KFZ Werkstatt im selben Gebäude", "Entsorgung von Altöl, Filtern und Reifen direkt vor Ort", "Online buchen mit Bestätigung und Storno-Link"]}),
