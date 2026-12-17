@@ -406,8 +406,8 @@ REDIRECTS = [
  ("/leistungen/", "/", 301), ("/leistungen/reifenwechsel-und-auswuchten/*", K + "reifenservice", 301), ("/leistungen/partikelfilter-reinigung/*", K + "dpf-reinigen-statt-tauschen", 301),
  ("/leistungen/multimedia-und-rueckfahrkamera-nachruesten/*", K + "multimedia", 301),
  ("/preisliste/", "/preise", 301), ("/preisliste/platz-ohne-buehne/", "/preise", 301), ("/preisliste/hebebuehnen/", "/preise", 301),
- ("/preisliste/service-und-parken/", "/werkzeug#park", 301), ("/preisliste/werkzeug-und-preise/", "/werkzeug", 301),
- ("/kontakt/", "/#kontakt", 301), ("/online-buchen/", "/buchen", 301), ("/dom-na-kolesah-do-6-t/", "/ru/", 301), ("/arenda-podemnika/", "/ru/buchen", 301),
+ ("/preisliste/service-und-parken/", "/werkzeug", 301), ("/preisliste/werkzeug-und-preise/", "/werkzeug", 301),
+ ("/kontakt/", "/", 301), ("/online-buchen/", "/buchen", 301), ("/dom-na-kolesah-do-6-t/", "/ru/", 301), ("/arenda-podemnika/", "/ru/buchen", 301),
  ("/nashi-uslugi/", "/ru/", 301), ("/nashi-poslugi/", "/uk/", 301), ("/nashi-poslugi/orenda-pidyomnika/", "/uk/buchen", 301), ("/nashi-poslugi/budinok-na-kolesah-do-6-t/", "/uk/", 301),
  ("/our-services/", "/en/", 301), ("/werkstattordnung/", "/regeln", 301), ("/werkstattordnung/werkstattordnung-l-de/", "/regeln", 301),
  ("/werkstattordnung/workshop-rules-l-en/", "/en/regeln", 301), ("/werkstattordnung/pravila-masterskoy-l-ru/", "/ru/regeln", 301), ("/werkstattordnung/pravila-maysterni-l-ua/", "/uk/regeln", 301),
@@ -433,7 +433,13 @@ for k in ("impressum", "datenschutz", "agb", "widerrufsrecht"):
         write(c + "/" + k + ".html", f'<!DOCTYPE html><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=../{k}.html"><link rel="canonical" href="{BASE}{k}">'); n += 1
 sm = "".join(f"<url><loc>{url(c, p)}</loc></url>" for c in LANGS for p in ("index.html", "preise.html", "werkzeug.html", "buchen.html", "regeln.html")) + "".join(f"<url><loc>{BASE}{k}</loc></url>" for k in ("impressum", "datenschutz", "agb", "widerrufsrecht")) + f"<url><loc>{BASE}blog/</loc></url>" + "".join(f"<url><loc>{BASE}blog/{x['slug']}/</loc><lastmod>{x['date']}</lastmod></url>" for x in POSTS) + "".join(f"<url><loc>{BASE}{x['slug']}</loc></url>" for x in CITIES)
 write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>')
-write("_redirects", "\n".join(f"{a} {b} {c}" for a, b, c in REDIRECTS) + "\n")
+_rl = []
+for a, b, c in REDIRECTS:
+    _rl.append(f"{a} {b} {c}")
+    if a.endswith("/") and a != "/" and not a.endswith("*"):
+        _rl.append(f"{a[:-1]} {b} {c}")
+write("_redirects", "\n".join(_rl) + "\n")
+write("404.html", head("de", "404.html", "Seite nicht gefunden | Hobbywerkstatt am Rhein", "Diese Seite gibt es nicht mehr.", alt=False, base=True) + topbar("de", "404.html", home=True) + """<main><section class="phead slim"><div class="wrap"><h1>Seite nicht gefunden</h1><p>Diese Seite gibt es nicht mehr. Hier geht es weiter:</p><p><a class="btn btn-main" href="buchen.html">Hebebühne buchen</a> <a class="btn btn-ghost" href="preise.html">Preise</a> <a class="btn btn-ghost" href="index.html">Startseite</a></p></div></section></main>""" + footer("de"))
 write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {BASE}sitemap.xml\n")
 write("_headers", "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/assets/*\n  Cache-Control: public, max-age=604800\n/assets/css/*\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable\n")
 print("ok", n)
