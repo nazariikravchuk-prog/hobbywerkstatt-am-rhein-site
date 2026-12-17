@@ -55,3 +55,23 @@ if(lv&&C.ep){var now=new Date(),CLS=now.getDay()===6?(C.closeSat||C.close):C.clo
  if(closed)nextDay()}
 })();
 (function(){var t=new Date().toISOString().slice(0,10);[].forEach.call(document.querySelectorAll(".xmas[data-until]"),function(x){if(t>=x.dataset.until)x.hidden=true})})();
+/* ---------- Hallenplan (Startseite) ---------- */
+(function(){var C=window.HWCFG,H=document.getElementById('hall');if(!C||!H||!C.ep)return;var X=C.X,LOC={de:'de-DE',en:'en-GB',uk:'uk-UA',ru:'ru-RU',pl:'pl-PL'}[C.lang]||'de-DE';
+function iso(t){return t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')}
+function shut(t){var d=iso(t);return t.getDay()===0||(C.hol||[]).indexOf(d)>=0||(C.closed||[]).some(function(r){return d>=r[0]&&d<=r[1]})}
+function cl(t){return t.getDay()===6?(C.closeSat||C.close):C.close}
+var now=new Date(),day=new Date(now.getFullYear(),now.getMonth(),now.getDate()),isToday=true;
+if(shut(day)||now.getHours()>=cl(day)-1){isToday=false;day.setDate(day.getDate()+1);for(var i=0;i<60&&shut(day);i++)day.setDate(day.getDate()+1)}
+var h0=isToday?Math.max(C.open,now.getHours()):C.open,CL=cl(day),sat=day.getDay()===6;
+function hh(h){return String(h).padStart(2,'0')+':00'}
+fetch(C.ep+'?a=avail&d='+iso(day)).then(function(r){return r.json()}).then(function(j){if(!j||!j.ok)return;var L=j.lifts||{};
+ if(!isToday)document.getElementById('hallcap').textContent=X.hall_day+' '+day.toLocaleDateString(LOC,{weekday:'short',day:'numeric',month:'short'});
+ H.classList.add('ready');
+ [].forEach.call(H.querySelectorAll('.bay'),function(b){var n=+b.dataset.n,s=b.querySelector('.s');
+  var rent=n===7||n<=3||(n===5&&sat);if(!rent){b.classList.add('off');return}
+  if(n===5){b.classList.remove('mech');b.querySelector('.k').textContent=X.b_pkw}
+  var busy=L[n]||[];function isB(h){return busy.indexOf(h)>=0}
+  if(!isB(h0)){var e=h0;while(e<CL&&!isB(e))e++;b.classList.add('free');s.textContent=(e>=CL&&h0===C.open)?X.b_freeall:X.b_free+' '+hh(e)}
+  else{var f=h0;while(f<CL&&isB(f))f++;if(f<CL){b.classList.add('soon');s.textContent=X.b_busy+' '+hh(f)}else{b.classList.add('full');s.textContent=X.b_full}}
+  if(b.tagName==='A')b.href=b.getAttribute('href').split('#')[0]+'#t='+(n===7?'big':'lift')+'&d='+iso(day)});
+}).catch(function(){})})();

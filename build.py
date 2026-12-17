@@ -106,6 +106,51 @@ HOBBY_CSS = """
 .live{display:inline-flex;align-items:center;gap:10px;border-radius:30px;padding:8px 16px;font-weight:600;margin-bottom:16px;background:rgba(22,163,74,.14);color:#15803d;text-decoration:none}.live::before{content:"";width:10px;height:10px;border-radius:50%;background:#16a34a;box-shadow:0 0 0 0 rgba(22,163,74,.6);animation:lvp 1.8s infinite}
 .live.off{background:rgba(148,163,184,.18);color:var(--mute)}.live.off::before{background:#94a3b8;animation:none}@keyframes lvp{0%{box-shadow:0 0 0 0 rgba(22,163,74,.55)}70%{box-shadow:0 0 0 10px rgba(22,163,74,0)}100%{box-shadow:0 0 0 0 rgba(22,163,74,0)}}
 @media (prefers-color-scheme:dark){.live{color:#4ade80}}
+
+/* ===== Rebrand 12/2026: Halle als Leitmotiv ===== */
+:root{--blue:#15223f;--deep:#0e1830;--cyan:#2ea3db;--hall:#0e1830;--free:#2fbf71}
+.rv{opacity:1!important;transform:none!important}
+body{font-size:17px}
+h2{font-size:clamp(30px,3.6vw,42px);letter-spacing:-.005em}
+.band{padding-top:clamp(56px,7vw,96px);padding-bottom:clamp(56px,7vw,96px)}
+.hero.hhome{background:var(--blue);padding-bottom:clamp(56px,7vw,88px)}
+.hero.hhome::before{display:none}
+.hhome .wrap{grid-template-columns:minmax(0,.95fr) minmax(0,1.25fr);align-items:center}.hhome h1::after{display:none}
+.hhome h1{font-size:clamp(38px,4.4vw,60px);line-height:1;max-width:17ch}
+.hhome .lead{margin-top:14px}
+.trust{list-style:none;padding:0;margin:20px 0 0;display:flex;flex-wrap:wrap;gap:8px 22px;font-size:15px;color:#cfd8ea}
+.trust li{display:flex;align-items:center;gap:6px}
+.trust li+li::before{content:"";width:16px;height:16px;flex:none;background:no-repeat center/16px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 8.5l3 3 7-7' fill='none' stroke='%23f8b703' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.trust .stars{color:var(--accent);letter-spacing:1px;font-size:14px}
+.trust b{color:#fff}
+.hall{background:var(--hall);border-radius:20px;padding:18px 18px 14px;border:1px solid rgba(255,255,255,.08);box-shadow:0 30px 60px -30px rgba(0,0,0,.6)}
+.hallhd{display:flex;align-items:center;gap:10px;color:#cfd8ea;font-size:14px;font-weight:600;margin-bottom:14px}
+.hallhd .dot{width:9px;height:9px;border-radius:50%;background:var(--free);box-shadow:0 0 0 0 rgba(47,191,113,.6);animation:hdot 2s infinite}
+@keyframes hdot{70%{box-shadow:0 0 0 9px rgba(47,191,113,0)}100%{box-shadow:0 0 0 0 rgba(47,191,113,0)}}
+@media (prefers-reduced-motion:reduce){.hallhd .dot{animation:none}}
+.bays{display:grid;grid-template-columns:repeat(6,1fr) 1.45fr;gap:8px;padding:10px;border-radius:12px;border:2px dashed rgba(248,183,3,.35)}
+.bay{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:168px;padding:10px 8px;border-radius:10px;background:#16244a;color:#fff;text-decoration:none;border:2px solid transparent;transition:border-color .15s,transform .15s}
+.bay b{font:700 clamp(44px,4.6vw,64px)/.9 "Barlow Condensed",sans-serif;color:var(--accent);letter-spacing:-.02em}
+.bay .k{font-size:12px;line-height:1.25;color:#aab6cf}
+.bay .s{font-size:12.5px;font-weight:600;line-height:1.3;min-height:2.6em}
+.bay.mech,.bay.off{background:transparent;border:2px solid rgba(255,255,255,.08)}
+.bay.mech b,.bay.off b{color:#5a6888}
+.hall.ready .bay.free{border-color:var(--free)}
+.bay.free .s{color:#7be0a6}
+.bay.free .s::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--free);margin-right:5px;vertical-align:1px}
+.bay.soon .s{color:#ffd76a}
+.bay.full{opacity:.55}.bay.full .s{color:#aab6cf}
+a.bay.free:hover,a.bay.soon:hover{transform:translateY(-3px);border-color:var(--accent)}
+a.bay:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.halltip{margin:12px 2px 0;font-size:13px;color:#8f9cb8}
+.whyw{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,5vw,72px);align-items:start}
+.whyimg img{width:100%;height:auto;border-radius:18px;display:block}
+.whyimg .facts{margin-top:16px}
+dl.whyl{display:grid;grid-template-columns:1fr 1fr;gap:22px 32px;margin:18px 0 0}
+dl.whyl dt{font:700 22px/1.1 "Barlow Condensed",sans-serif;padding-left:14px;border-left:3px solid var(--accent)}
+dl.whyl dd{margin:6px 0 0;padding-left:17px;color:var(--mute);font-size:15.5px;line-height:1.5}
+@media (max-width:900px){.hhome .wrap,.whyw{grid-template-columns:1fr}dl.whyl{grid-template-columns:1fr}.bays{grid-template-columns:repeat(4,1fr)}.bay.big{grid-column:span 1}.bay{min-height:128px}}
+@media (max-width:420px){.bays{grid-template-columns:repeat(3,1fr)}.bay.big{grid-column:span 2;min-height:128px}.hhome h1{font-size:36px}}
 """
 CSS = _mincss(open("site/assets/style.css", encoding="utf-8").read() + FX.FX_CSS + HOBBY_CSS) + "picture{display:contents}source{display:none}"
 CSS_H = hashlib.md5(CSS.encode()).hexdigest()[:10]
@@ -322,6 +367,18 @@ def page_tools(c):
 {planner(c)}
 {contact(c)}<script type="application/ld+json">{ld}</script></main>""" + hwcfg(c) + footer(c)
 
+def hall(c):
+    kinds = {7: TX["b_big"][c]}
+    bays = ""
+    for n in range(1, 8):
+        mech = n in (4, 6)
+        cls = "bay mech" if mech else ("bay sat" if n == 5 else "bay")
+        sub = TX["b_mech"][c] if mech else (TX["b_sat"][c] if n == 5 else kinds.get(n, TX["b_pkw"][c]))
+        tag = "div" if mech else "a"
+        href = "" if mech else f' href="buchen.html#t={"big" if n == 7 else "lift"}"'
+        bays += f'<{tag} class="{cls}{" big" if n == 7 else ""}" data-n="{n}"{href}><b>{n}</b><span class="k">{e(sub)}</span><span class="s"></span></{tag}>'
+    return f'''<div class="hall" id="hall"><div class="hallhd"><span class="dot"></span><span id="hallcap">{e(TX["hall_now"][c])}</span></div><div class="bays">{bays}</div><p class="halltip">{e(TX["hall_tap"][c])}</p></div>'''
+
 def page_index(c):
     m = META["index"][c]
     stats = "".join(f'<div><b>{e(a)}</b><span>{e(b)}</span></div>' for a, b in T["stats"][c])
@@ -330,13 +387,13 @@ def page_index(c):
     jobs = "".join(f"<li>{e(j)}</li>" for j in T["jobs"][c])
     faqld = json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in T["faq"][c]]}, ensure_ascii=False)
     return head(c, "index.html", *m) + topbar(c, "index.html") + f"""<main>
-<section class="hero"><div class="wrap"><div><a class="live" id="live" href="buchen.html" hidden><span></span></a><h1>{T['h1'][c]}</h1><p class="lead">{e(T['lead'][c])}</p>
+<section class="hero hhome"><div class="wrap"><div class="htext"><h1>{T['h1'][c]}</h1><p class="lead">{e(T['lead'][c])}</p>
 <div class="cta"><a class="btn btn-main" href="buchen.html">{e(T['book'][c])}</a><a class="btn btn-ghost" href="{wal(c)}">{e(T['wa'][c])}</a></div>
-<ul class="facts">{"".join("<li>" + e(f) + "</li>" for f in T['facts'][c])}</ul></div>{pic(c, 'about', T['tag'][c], big=True)}</div></section>
-<section class="stats band"><div class="wrap">{stats}</div></section>
+<ul class="trust"><li><b class="stars" aria-hidden="true">★★★★★</b> <b>4,9</b> {e(TX['tr_rev'][c])}</li><li>{e(TX['tr_free'][c])}</li><li>{e(TX['tr_mail'][c])}</li></ul></div>
+{hall(c)}</div></section>
 <section class="band"><div class="wrap"><h2>{e(T['how_h'][c])}</h2><div class="steps">{steps}</div></div></section>
-<section class="band soft"><div class="wrap"><h2>{e(TX['why_h'][c])}</h2><div class="why">{''.join(f'<div><b>{e(a)}</b><p>{e(b)}</p></div>' for a, b in TX['why'][c])}</div></div></section>
-<section class="band soft" id="buehnen"><div class="wrap"><h2>{e(T['lifts_h'][c])}</h2><p>{e(T['lifts_p'][c])}</p><div class="lifts">{lifts(c)}</div></div></section>
+<section class="band soft"><div class="wrap whyw"><div class="whyimg">{pic(c, 'about', T['tag'][c])}</div><div><h2>{e(TX['why_h'][c])}</h2><dl class="whyl">{''.join(f'<div><dt>{e(a)}</dt><dd>{e(b)}</dd></div>' for a, b in TX['why'][c])}</dl></div></div></section>
+<section class="band" id="buehnen"><div class="wrap"><h2>{e(T['lifts_h'][c])}</h2><p>{e(T['lifts_p'][c])}</p><div class="lifts">{lifts(c)}</div></div></section>
 <section class="band"><div class="wrap"><h2>{e(T['p_h1'][c])}</h2><p>{e(T['p_lead'][c])}</p>{pcards(c)}<p style="margin-top:16px"><a href="preise.html">{e(UI['all_prices'][c])} →</a></p></div></section>
 <section class="band soft"><div class="wrap two"><div><h2>{e(UI['camper_h'][c])}</h2><p>{e(UI['camper_p'][c])}</p><a class="btn btn-main" href="buchen.html#t=big">{e(T['book_s'][c])}</a></div><div>{pic(c, 'camper', UI['camper_h'][c])}</div></div></section>
 <section class="band"><div class="wrap two"><div><h2>{e(T['jobs_h'][c])}</h2><ul class="jobs">{jobs}</ul></div><div class="pblock"><h2>{e(TX['bring_h'][c])}</h2><ul class="bring">{''.join(f'<li>{e(x)}</li>' for x in TX['bring'][c])}</ul><p class="note">{e(TX['bring_note'][c])}</p></div></div></section>

@@ -10,7 +10,7 @@ PHONE_H = "+49 1575 078 2128"; PHONE_T = "+4915750782128"; WA = "4915750782128"
 MAIL = "service@werkstatt-am-rhein.de"
 KFZ = "https://werkstatt-am-rhein.de/"
 MAPS = "https://www.google.com/maps/dir/?api=1&destination=Rheingaustra%C3%9Fe+19,+65375+Oestrich-Winkel"
-RATING, NREV = "4,9", "222"
+RATING, NREV = "4,9", "231"
 # rentable lifts: weekdays 1,2,3,7 ; saturday 1,2,3,5,7 ; lift 7 = up to 6 t (vans, campers, high clearance)
 
 T = {
@@ -26,9 +26,7 @@ T = {
 "wa_hello": {"de": "Hallo! Ich komme von Ihrer Website (Hobbywerkstatt).", "en": "Hello! I'm writing from your website (Hobbywerkstatt).", "uk": "Добрий день! Пишу з вашого сайту (Hobbywerkstatt).", "ru": "Здравствуйте! Пишу с вашего сайта (Hobbywerkstatt).", "pl": "Dzień dobry! Piszę z Waszej strony (Hobbywerkstatt)."},
 "tag": {"de": "Mietwerkstatt im Rheingau", "en": "DIY garage in the Rheingau", "uk": "Орендна автомайстерня в Райнгау", "ru": "Арендная автомастерская в Рейнгау", "pl": "Warsztat do wynajęcia w Rheingau"},
 # HOME
-"h1": {"de": "Schrauben wie ein Profi – <em>ohne eigene Garage</em>", "en": "Wrench like a pro – <em>without your own garage</em>",
-       "uk": "Ремонтуйте самі, як професіонал – <em>без власного гаража</em>", "ru": "Ремонтируйте сами, как профи – <em>без своего гаража</em>",
-       "pl": "Naprawiaj jak profesjonalista – <em>bez własnego garażu</em>"},
+"h1": {"de": "Hebebühne mieten und selbst schrauben – ab 14,50 € pro Stunde", "en": "Rent a lift and fix your car yourself – from €14.50 an hour", "uk": "Орендуйте підйомник і ремонтуйте самі – від 14,50 € на годину", "ru": "Арендуйте подъёмник и ремонтируйте сами – от 14,50 € в час", "pl": "Wynajmij podnośnik i naprawiaj sam – od 14,50 € za godzinę"},
 "lead": {"de": "Hebebühne, Profi-Werkzeug und Platz zum Arbeiten in Oestrich-Winkel – 15 Minuten von Wiesbaden, 30 Minuten von Frankfurt. Online buchen, kommen, loslegen.",
          "en": "Lift, professional tools and space to work in Oestrich-Winkel – 15 minutes from Wiesbaden, 30 from Frankfurt. Book online, arrive, get started.",
          "uk": "Підйомник, професійний інструмент і місце для роботи в Остріх-Вінкелі – 15 хвилин від Вісбадена, 30 від Франкфурта. Бронюйте онлайн, приїжджайте й працюйте.",
@@ -39,11 +37,11 @@ T = {
           "uk": ["Підйомник від 14,50 € / год", "Підйомник до 6 т для бусів і кемперів", "Механіки поруч, якщо щось не виходить"],
           "ru": ["Подъёмник от 14,50 € / час", "Подъёмник до 6 т для бусов и автодомов", "Механики рядом, если что-то не идёт"],
           "pl": ["Podnośnik od 14,50 € / godz.", "Podnośnik do 6 t dla busów i kamperów", "Mechanicy na miejscu, gdy coś nie wychodzi"]},
-"stats": {"de": [("4,9 ★", "222 Google-Bewertungen"), ("7", "Hebebühnen in der Halle"), ("6 t", "Bühne für Transporter"), ("Mo–Sa", "Mo–Fr 9–18, Sa 9–19 Uhr")],
-          "en": [("4.9 ★", "222 Google reviews"), ("7", "lifts in the hall"), ("6 t", "lift for vans"), ("Mon–Sat", "Mon–Fri 9–6, Sat 9–7")],
-          "uk": [("4,9 ★", "222 відгуки в Google"), ("7", "підйомників у цеху"), ("6 т", "підйомник для бусів"), ("Пн–Сб", "Пн–Пт 9–18, Сб 9–19")],
-          "ru": [("4,9 ★", "222 отзыва в Google"), ("7", "подъёмников в цеху"), ("6 т", "подъёмник для бусов"), ("Пн–Сб", "Пн–Пт 9–18, Сб 9–19")],
-          "pl": [("4,9 ★", "222 opinie Google"), ("7", "podnośników w hali"), ("6 t", "podnośnik dla busów"), ("Pn–Sb", "Pn–Pt 9–18, Sb 9–19")]},
+"stats": {"de": [("4,9 ★", "231 Google-Bewertungen"), ("7", "Hebebühnen in der Halle"), ("6 t", "Bühne für Transporter"), ("Mo–Sa", "Mo–Fr 9–18, Sa 9–19 Uhr")],
+          "en": [("4.9 ★", "231 Google reviews"), ("7", "lifts in the hall"), ("6 t", "lift for vans"), ("Mon–Sat", "Mon–Fri 9–6, Sat 9–7")],
+          "uk": [("4,9 ★", "231 відгук у Google"), ("7", "підйомників у цеху"), ("6 т", "підйомник для бусів"), ("Пн–Сб", "Пн–Пт 9–18, Сб 9–19")],
+          "ru": [("4,9 ★", "231 отзыв в Google"), ("7", "подъёмников в цеху"), ("6 т", "подъёмник для бусов"), ("Пн–Сб", "Пн–Пт 9–18, Сб 9–19")],
+          "pl": [("4,9 ★", "231 opinii Google"), ("7", "podnośników w hali"), ("6 t", "podnośnik dla busów"), ("Pn–Sb", "Pn–Pt 9–18, Sb 9–19")]},
 "how_h": {"de": "So einfach geht's", "en": "How it works", "uk": "Як це працює", "ru": "Как это работает", "pl": "Jak to działa"},
 "how": {"de": [("Online buchen", "Hebebühne, Tag und Uhrzeit wählen – die Buchung steht sofort im Kalender. Kostenlos und jederzeit stornierbar."),
                ("Ankommen & loslegen", "Kurze Einweisung an der Bühne, 30 € Kaution, Werkzeugwagen dazu – und Sie schrauben."),
@@ -101,7 +99,7 @@ T = {
            "pl": "W tym samym budynku działa nasz warsztat. Krótka pomoc mechanika według cennika – albo po prostu zleć nam naprawę. Przegląd (TÜV SÜD) robimy na miejscu."},
 "help_btn": {"de": "Zur KFZ-Werkstatt", "en": "To our repair shop", "uk": "До автосервісу", "ru": "В автосервис", "pl": "Do warsztatu"},
 "rev_h": {"de": "Das sagen unsere Kunden", "en": "What customers say", "uk": "Що кажуть клієнти", "ru": "Что говорят клиенты", "pl": "Co mówią klienci"},
-"rev_p": {"de": "4,9 von 5 Sternen aus 222 Google-Bewertungen.", "en": "4.9 out of 5 stars from 222 Google reviews.", "uk": "4,9 з 5 зірок за 222 відгуками в Google.", "ru": "4,9 из 5 звёзд по 222 отзывам в Google.", "pl": "4,9 na 5 gwiazdek z 222 opinii Google."},
+"rev_p": {"de": "4,9 von 5 Sternen aus 231 Google-Bewertungen.", "en": "4.9 out of 5 stars from 231 Google reviews.", "uk": "4,9 з 5 зірок за 231 відгуком в Google.", "ru": "4,9 из 5 звёзд по 231 отзыву в Google.", "pl": "4,9 na 5 gwiazdek z 231 opinii Google."},
 "rev_btn": {"de": "Bewertungen ansehen", "en": "Read reviews", "uk": "Читати відгуки", "ru": "Читать отзывы", "pl": "Zobacz opinie"},
 "faq_h": {"de": "Häufige Fragen", "en": "FAQ", "uk": "Часті питання", "ru": "Частые вопросы", "pl": "Częste pytania"},
 "faq": {
