@@ -1,4 +1,4 @@
-(function(){
+/* bk v2 */(function(){
 var C=window.BKCFG;if(!C)return;var B=C.B,f=document.getElementById('bk');if(!f)return;
 var daysEl=document.getElementById('days'),slotsEl=document.getElementById('slots'),dursEl=document.getElementById('durs'),info=document.getElementById('slotsinfo'),sum=document.getElementById('sum'),msg=document.getElementById('msg'),send=document.getElementById('send'),ok=document.getElementById('ok');
 var st={t:'lift',cart:true,d:null,s:null,h:null,av:null,x:{},wantH:null};var TL=C.TL||{tools:[]},X=C.X||{},TM={};TL.tools.forEach(function(t){TM[t.id]=t});
