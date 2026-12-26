@@ -51,12 +51,29 @@ function loadAvail(){st.av=null;if(!C.ep){st.av={};renderSlots();return}slotsEl.
 function pickDay(d){st.d=iso(d);st.dObj=d;st.s=null;st.h=null;[].forEach.call(daysEl.children,function(b){b.setAttribute('aria-pressed',String(b.dataset.d===st.d))});loadAvail()}
 f.addEventListener('change',function(ev){if(ev.target.name==='t'){st.t=ev.target.value;st.s=null;st.h=null;renderSlots()}if(ev.target.name==='cart'){st.cart=ev.target.checked;renderSum()}});
 function waText(res){var L=[B.wa_txt+':',st.t==='floor'?B.type_floor:(B.lift+' '+(res&&res.lift?res.lift:(st.t==='big'?'7':''))),sum.querySelector('b')?sum.querySelector('b').textContent:'',(st.cart?B.cart:''),xlist().join(', '),f.name.value+' · '+f.phone.value,f.car.value];if(res&&res.code)L.push('#'+res.code);return L.filter(Boolean).join('\n')}
-f.addEventListener('submit',function(ev){ev.preventDefault();msg.textContent='';if(f.website.value)return;if(st.s===null||!st.h||!f.name.value.trim()||!f.phone.value.trim()||!f.car.value.trim()||!f.agree.checked){msg.textContent=B.need;return}
+var T0=Date.now();
+// Message the client can actually see: next to the sticky button (the old #msg sat far below the screen,
+// so a missing time or field looked like "nothing happens") + scroll to what is missing.
+function say(t,el){msg.textContent=t;var tb=document.getElementById('bktoast');if(!tb){tb=document.createElement('div');tb.id='bktoast';tb.setAttribute('role','alert');tb.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:92px;z-index:60;max-width:min(92vw,560px);background:#b3261e;color:#fff;padding:12px 16px;border-radius:12px;font:600 15px/1.4 inherit;box-shadow:0 8px 24px rgba(0,0,0,.25)';document.body.appendChild(tb)}tb.textContent=t;tb.hidden=false;clearTimeout(tb._t);tb._t=setTimeout(function(){tb.hidden=true},7000);if(el){try{el.scrollIntoView({behavior:'smooth',block:'center'});if(el.focus)el.focus({preventScroll:true})}catch(e){}}}
+function hideSay(){var tb=document.getElementById('bktoast');if(tb)tb.hidden=true}
+function waLink(){return 'https://wa.me/'+C.wa+'?text='+encodeURIComponent(waText(null))}
+f.addEventListener('submit',function(ev){ev.preventDefault();msg.textContent='';hideSay();
+ // Honeypot: browsers and password managers sometimes autofill it; only a form filled within seconds is a bot.
+ if(f.website.value){if(Date.now()-T0<4000)return;f.website.value=''}
+ if(!st.d||st.s===null||!st.h){say(B.need_slot||B.need,st.d?(st.s===null?slotsEl:dursEl):daysEl);return}
+ var miss=[['name',B.name],['phone',B.phone],['car',B.car]].filter(function(p){return !f[p[0]].value.trim()});
+ if(miss.length){say((B.need_f||B.need+' ')+miss.map(function(p){return p[1]}).join(', '),f[miss[0][0]]);return}
+ if(!f.agree.checked){say(B.need_agree||B.need,f.agree);return}
  var data={a:'book',t:st.t,cart:st.cart,d:st.d,s:st.s,h:st.h,name:f.name.value.trim(),phone:f.phone.value.trim(),car:f.car.value.trim(),job:f.job.value.trim(),email:(f.email?f.email.value.trim():''),rv:!!(f.rv&&f.rv.checked),lang:C.lang,price:price(st.h)+xsum(),x:Object.keys(st.x)};
- if(!C.ep){location.href='https://wa.me/'+C.wa+'?text='+encodeURIComponent(waText(null));return}
+ if(!C.ep){location.href=waLink();return}
  send.disabled=true;send.textContent=B.sending;
- fetch(C.ep,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data)}).then(function(r){return r.json()}).then(function(j){send.disabled=false;send.textContent=B.send;
-  if(j&&j.ok){try{window.kfzEv&&window.kfzEv('book_send')}catch(e){}showOk(j)}else if(j&&j.err==='taken'){msg.textContent=B.err_taken;loadAvail()}else{msg.textContent=B.err}}).catch(function(){send.disabled=false;send.textContent=B.send;msg.textContent=B.err})});
+ var ac=window.AbortController?new AbortController():null,tm=setTimeout(function(){if(ac)ac.abort()},30000);
+ var fail=function(t){send.disabled=false;send.textContent=B.send;say(t+' ',null);var a=document.createElement('a');a.href=waLink();a.target='_blank';a.rel='noopener';a.textContent='WhatsApp';a.style.color='#fff';a.style.textDecoration='underline';var tb=document.getElementById('bktoast');if(tb)tb.appendChild(a);try{window.kfzEv&&window.kfzEv('book_fail')}catch(e){}};
+ fetch(C.ep,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(data),signal:ac?ac.signal:undefined}).then(function(r){return r.json()}).then(function(j){clearTimeout(tm);send.disabled=false;send.textContent=B.send;
+  if(j&&j.ok){hideSay();try{window.kfzEv&&window.kfzEv('book_send')}catch(e){}showOk(j)}
+  else if(j&&j.err==='taken'){say(B.err_taken,slotsEl);loadAvail()}
+  else if(j&&(j.err==='closed'||j.err==='past'||j.err==='far')){say(B['err_'+j.err]||B.err,slotsEl);loadAvail()}
+  else fail(j&&j.err==='rate'?(B.err_rate||B.err):B.err)}).catch(function(e){clearTimeout(tm);fail(e&&e.name==='AbortError'?(B.err_slow||B.err):B.err)})});
 function showOk(j){var when=sum.querySelector('b').textContent;f.hidden=true;ok.hidden=false;ok.innerHTML='<div class="okbox"><h2></h2><p></p><dl></dl><div class="row"><a class="btn btn-main wa-ok" target="_blank" rel="noopener"></a><a class="btn btn-ghost cancel" target="_blank" rel="noopener"></a></div></div>';
  ok.querySelector('h2').textContent=B.ok_h;ok.querySelector('p').textContent=B.ok_p;var dl=ok.querySelector('dl');[[st.t==='floor'?B.type_floor:B.lift,st.t==='floor'?'':String(j.lift||'')],[B.day,when],[B.price,fmt(price(st.h)+xsum())],[X.bk_extras,xlist().join(', ')],['#',j.code||'']].forEach(function(p){var dt=document.createElement('dt'),dd=document.createElement('dd');if(!p[1])return;dt.textContent=p[0];dd.textContent=p[1];dl.appendChild(dt);dl.appendChild(dd)});
  var w=ok.querySelector('.wa-ok');w.textContent=B.ok_wa;w.href='https://wa.me/'+C.wa+'?text='+encodeURIComponent(waText(j));var ic=document.createElement('a');ic.className='btn btn-ghost';ic.textContent=X.ics;ic.download='hobbywerkstatt.ics';var pd=function(n){return String(n).padStart(2,'0')},dc=st.d.replace(/-/g,'');ic.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Hobbywerkstatt am Rhein//DE','BEGIN:VEVENT','UID:'+(j.code||Date.now())+'@hobbywerkstatt','DTSTAMP:'+new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z','DTSTART;TZID=Europe/Berlin:'+dc+'T'+pd(st.s)+'0000','DTEND;TZID=Europe/Berlin:'+dc+'T'+pd(st.s+st.h)+'0000','SUMMARY:Hobbywerkstatt am Rhein – '+(st.t==='floor'?B.type_floor:B.lift+' '+(j.lift||'')),'LOCATION:Rheingaustraße 19\\, 65375 Oestrich-Winkel','DESCRIPTION:#'+(j.code||'')+' '+xlist().join('\\, '),'END:VEVENT','END:VCALENDAR'].join('\r\n'));ok.querySelector('.row').appendChild(ic);
