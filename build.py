@@ -572,6 +572,29 @@ for a, b, c in REDIRECTS:
         _rl.append(f"{a[:-1]} {b} {c}")
 write("_redirects", "\n".join(_rl) + "\n")
 write("404.html", re.sub(r'<link rel="canonical"[^>]*>', '<meta name="robots" content="noindex">', head("de", "404.html", "Seite nicht gefunden | Hobbywerkstatt am Rhein", "Diese Seite gibt es nicht mehr.", alt=False, base=True)) + topbar("de", "404.html", home=True) + """<main><section class="phead slim"><div class="wrap"><h1>Seite nicht gefunden</h1><p>Diese Seite gibt es nicht mehr. Hier geht es weiter:</p><p><a class="btn btn-main" href="buchen.html">Hebebühne buchen</a> <a class="btn btn-ghost" href="preise.html">Preise</a> <a class="btn btn-ghost" href="index.html">Startseite</a></p></div></section></main>""" + footer("de"))
+_L = ["# Hobbywerkstatt am Rhein", "",
+ "> Selbsthilfe- und Mietwerkstatt in Oestrich-Winkel (Rheingau), ca. 15 Minuten von Wiesbaden, 30 Minuten von Mainz und Frankfurt. Hebebühne mieten und das eigene Auto selbst reparieren – ab 14,50 € pro Stunde, mit Werkzeug, Diagnose-Tablet und Hilfe vom Mechaniker auf Wunsch. Wir sprechen Deutsch, Englisch, Ukrainisch, Russisch und Polnisch.", "",
+ "## Kontakt",
+ "- Adresse: Rheingaustraße 19, 65375 Oestrich-Winkel, Deutschland",
+ f"- Telefon/WhatsApp: {PHONE_H} (https://wa.me/{WA})",
+ f"- E-Mail: {MAIL}",
+ "- Öffnungszeiten: Mo–Fr 09:00–18:00, Sa 09:00–19:00, So geschlossen",
+ f"- Online buchen: {BASE}buchen.html",
+ f"- Google-Bewertung: {NREV}+ Bewertungen, Ø 4,9 Sterne", "",
+ "## Besonderheiten",
+ "- Hebebühnen von Twin Busch (4,2 t), Mo–Fr 4 und samstags 5 zur Miete, eine davon bis 6 t – passend für Transporter, Wohnmobile und Autos mit hohen Schwellern",
+ "- Werkzeugwagen, Werkzeugpakete (Bremsen, Fahrwerk, Zahnriemen, Kupplung, Motorausbau), Reifenmontier- und Wuchtmaschine, Diagnose-Tablet",
+ "- Fachgerechte Entsorgung von Altöl, Filtern, Flüssigkeiten und Reifen vor Ort",
+ "- Unter der Woche fast immer freie Plätze; samstags früh buchen",
+ "- Im gleichen Gebäude: KFZ Werkstatt am Rhein (Reparatur durch Mechaniker, HU/AU durch TÜV SÜD) – https://www.werkstatt-am-rhein.de", "",
+ "## Preise (inkl. MwSt.)"]
+for _g, _items in PT["de"]:
+    _L.append(f"### {_g}")
+    _L += [f"- {a}: {b}" for a, b in _items]
+_L += ["", "## Seiten", f"- [Preise]({BASE}preise.html)", f"- [Online buchen]({BASE}buchen.html)", f"- [Regeln]({BASE}regeln.html)", f"- [Gutschein]({BASE}gutschein.html)",
+ f"- [Mietwerkstatt Wiesbaden]({BASE}mietwerkstatt-wiesbaden.html)", f"- [Mietwerkstatt Mainz]({BASE}mietwerkstatt-mainz.html)", f"- [Selbsthilfewerkstatt Frankfurt]({BASE}selbsthilfewerkstatt-frankfurt.html)",
+ f"- English: {BASE}en/ · Українська: {BASE}uk/ · Русский: {BASE}ru/ · Polski: {BASE}pl/"]
+write("llms.txt", "\n".join(_L) + "\n")
 write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {BASE}sitemap.xml\n")
 write("_headers", "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/assets/*\n  Cache-Control: public, max-age=604800\n/assets/css/*\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable\n")
 print("ok", n)
