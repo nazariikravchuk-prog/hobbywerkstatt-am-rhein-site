@@ -595,6 +595,8 @@ _L += ["", "## Seiten", f"- [Preise]({BASE}preise.html)", f"- [Online buchen]({B
  f"- [Mietwerkstatt Wiesbaden]({BASE}mietwerkstatt-wiesbaden.html)", f"- [Mietwerkstatt Mainz]({BASE}mietwerkstatt-mainz.html)", f"- [Selbsthilfewerkstatt Frankfurt]({BASE}selbsthilfewerkstatt-frankfurt.html)",
  f"- English: {BASE}en/ · Українська: {BASE}uk/ · Русский: {BASE}ru/ · Polski: {BASE}pl/"]
 write("llms.txt", "\n".join(_L) + "\n")
+INDEXNOW="738f0f4149ad4106d3dca8405f7578fb"
+write(INDEXNOW+".txt", INDEXNOW)
 write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {BASE}sitemap.xml\n")
 write("_headers", "/*\n  X-Content-Type-Options: nosniff\n  Referrer-Policy: strict-origin-when-cross-origin\n  X-Frame-Options: SAMEORIGIN\n/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n/assets/*\n  Cache-Control: public, max-age=604800\n/assets/css/*\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable\n")
 print("ok", n)
